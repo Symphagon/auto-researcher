@@ -1,0 +1,785 @@
+<title>Apex SN1 Investment Case</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#F4F7F8; --surface:#FFFFFF; --surface-2:#EAEFF1; --sunk:#E1E8EA;
+  --ink:#121A1D; --ink-2:#38484E; --muted:#61727A; --faint:#8B9AA1;
+  --rule:#D6E0E3; --rule-strong:#B9C7CC;
+  --accent:#0E5A6B; --accent-soft:#DCEBEE; --accent-ink:#0A424E;
+  --affirm:#37704A; --affirm-soft:#DFEDE3;
+  --caution:#9A6A12; --caution-soft:#F5EAD3;
+  --critical:#A63428; --critical-soft:#F6E0DC;
+  --shadow:0 1px 2px rgba(18,26,29,.05), 0 8px 24px -14px rgba(18,26,29,.28);
+  --measure:70ch;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0E1416; --surface:#151D20; --surface-2:#1B2429; --sunk:#111819;
+    --ink:#E3EBED; --ink-2:#B6C4C9; --muted:#8B9BA2; --faint:#6B7C83;
+    --rule:#26333799; --rule-strong:#33454B;
+    --accent:#54AFC0; --accent-soft:#12333B; --accent-ink:#8FD2DE;
+    --affirm:#6FBE8A; --affirm-soft:#16301F;
+    --caution:#D6A548; --caution-soft:#332713;
+    --critical:#E08175; --critical-soft:#371915;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 28px -16px rgba(0,0,0,.8);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0E1416; --surface:#151D20; --surface-2:#1B2429; --sunk:#111819;
+  --ink:#E3EBED; --ink-2:#B6C4C9; --muted:#8B9BA2; --faint:#6B7C83;
+  --rule:#26333799; --rule-strong:#33454B;
+  --accent:#54AFC0; --accent-soft:#12333B; --accent-ink:#8FD2DE;
+  --affirm:#6FBE8A; --affirm-soft:#16301F;
+  --caution:#D6A548; --caution-soft:#332713;
+  --critical:#E08175; --critical-soft:#371915;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 28px -16px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* ---------- shell ---------- */
+.shell{max-width:1360px;margin:0 auto;padding:0 clamp(18px,4vw,44px) 96px}
+.wrap{display:block}
+@media (min-width:1120px){
+  .wrap{display:grid;grid-template-columns:212px minmax(0,1fr);gap:clamp(32px,4vw,64px);align-items:start}
+}
+main{min-width:0;max-width:var(--measure)}
+@media (min-width:1120px){main{max-width:none}}
+.col{max-width:var(--measure)}
+
+/* ---------- masthead ---------- */
+.masthead{padding:clamp(40px,7vw,76px) 0 26px;border-bottom:1.5px solid var(--rule-strong)}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--accent);font-weight:600;
+}
+h1{
+  font-family:Newsreader,Georgia,"Times New Roman",serif;font-weight:500;
+  font-size:clamp(34px,6.2vw,60px);line-height:1.03;letter-spacing:-.018em;
+  margin:16px 0 0;text-wrap:balance;
+}
+h1 em{font-style:italic;color:var(--accent)}
+.standfirst{
+  font-family:Newsreader,Georgia,serif;font-size:clamp(17px,2.2vw,21px);line-height:1.5;
+  color:var(--ink-2);max-width:62ch;margin:18px 0 0;
+}
+.metastrip{
+  display:flex;flex-wrap:wrap;gap:0 30px;row-gap:12px;margin-top:30px;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);
+}
+.metastrip div span{display:block;color:var(--faint);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+.metastrip div b{font-weight:500;color:var(--ink-2)}
+
+/* ---------- nav rail ---------- */
+.rail{display:none}
+@media (min-width:1120px){
+  .rail{
+    display:block;position:sticky;top:26px;padding-top:44px;
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1.45;
+  }
+  .rail a{
+    display:block;color:var(--muted);text-decoration:none;padding:6px 0 6px 12px;
+    border-left:2px solid var(--rule);transition:color .15s,border-color .15s;
+  }
+  .rail a:hover{color:var(--accent);border-left-color:var(--accent)}
+  .rail a b{display:block;color:var(--faint);font-size:9.5px;letter-spacing:.1em}
+}
+
+/* ---------- typography ---------- */
+h2{
+  font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(25px,3.6vw,34px);
+  line-height:1.14;letter-spacing:-.012em;margin:0;text-wrap:balance;
+}
+h3{
+  font-family:"IBM Plex Sans",sans-serif;font-weight:600;font-size:16.5px;letter-spacing:-.005em;
+  margin:38px 0 10px;text-wrap:balance;
+}
+h4{
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:11px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--muted);margin:30px 0 10px;
+}
+p{margin:0 0 17px}
+a{color:var(--accent)}
+strong{font-weight:600;color:var(--ink)}
+em{font-style:italic}
+ul,ol{margin:0 0 18px;padding-left:20px}
+li{margin-bottom:8px}
+li::marker{color:var(--faint)}
+section{padding-top:clamp(52px,6vw,80px)}
+.sechead{display:flex;gap:16px;align-items:baseline;border-top:1.5px solid var(--rule-strong);padding-top:18px;margin-bottom:26px}
+.secnum{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--accent);
+  letter-spacing:.06em;padding-top:6px;flex:none;
+}
+.lede{font-size:17.5px;line-height:1.58;color:var(--ink-2)}
+
+/* ---------- evidence tags ---------- */
+.tag{
+  display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;
+  letter-spacing:.09em;padding:1px 5px;border-radius:2px;vertical-align:2px;
+  white-space:nowrap;border:1px solid transparent;
+}
+.t-v{background:var(--affirm-soft);color:var(--affirm);border-color:color-mix(in srgb,var(--affirm) 30%,transparent)}
+.t-d{background:var(--surface-2);color:var(--muted);border-color:var(--rule-strong)}
+.t-p{background:var(--caution-soft);color:var(--caution);border-color:color-mix(in srgb,var(--caution) 30%,transparent)}
+.t-i{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.t-x{background:var(--critical-soft);color:var(--critical);border-color:color-mix(in srgb,var(--critical) 30%,transparent)}
+
+/* ---------- verdict ---------- */
+.verdict{
+  background:var(--surface);border:1px solid var(--rule-strong);border-radius:4px;
+  box-shadow:var(--shadow);margin-top:34px;overflow:hidden;
+}
+.vgrid{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--rule)}
+@media (min-width:640px){.vgrid{grid-template-columns:repeat(3,1fr)}}
+.vcell{padding:22px 24px;border-bottom:1px solid var(--rule)}
+@media (min-width:640px){.vcell{border-bottom:none;border-right:1px solid var(--rule)}.vcell:last-child{border-right:none}}
+.vcell span{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block}
+.vscore{font-family:Newsreader,Georgia,serif;font-size:42px;line-height:1;font-weight:500;margin-top:8px;font-variant-numeric:tabular-nums}
+.vscore small{font-size:17px;color:var(--faint)}
+.vcell p{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+.vbody{padding:24px}
+.vbody p:last-child{margin-bottom:0}
+
+.meter{height:5px;background:var(--sunk);border-radius:3px;margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.meter.low i{background:var(--critical)}
+.meter.mid i{background:var(--caution)}
+.meter.high i{background:var(--affirm)}
+
+/* ---------- callouts ---------- */
+.callout{
+  border:1px solid var(--rule-strong);border-left:3px solid var(--accent);background:var(--surface);
+  border-radius:3px;padding:20px 22px;margin:26px 0;
+}
+.callout.crit{border-left-color:var(--critical)}
+.callout.ok{border-left-color:var(--affirm)}
+.callout.warn{border-left-color:var(--caution)}
+.callout h4{margin-top:0}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+
+.pull{
+  font-family:Newsreader,Georgia,serif;font-size:clamp(19px,2.5vw,24px);line-height:1.34;
+  color:var(--ink);border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);
+  padding:22px 0;margin:32px 0;text-wrap:balance;font-weight:400;
+}
+.pull b{color:var(--accent);font-weight:500}
+
+/* ---------- tables ---------- */
+.tbl{overflow-x:auto;margin:24px 0;border:1px solid var(--rule-strong);border-radius:4px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+caption{
+  text-align:left;padding:14px 18px 12px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule);
+}
+th{
+  text-align:left;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 14px;
+  border-bottom:1px solid var(--rule-strong);vertical-align:bottom;
+}
+td{padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.45}
+tbody tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.k{font-weight:600;color:var(--ink)}
+.chip{
+  display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;
+  letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:10px;white-space:nowrap;
+}
+.c-ok{background:var(--affirm-soft);color:var(--affirm)}
+.c-warn{background:var(--caution-soft);color:var(--caution)}
+.c-crit{background:var(--critical-soft);color:var(--critical)}
+.c-neu{background:var(--surface-2);color:var(--muted)}
+
+/* ---------- score bars in matrix ---------- */
+.bar{display:flex;align-items:center;gap:9px;min-width:120px}
+.bar u{
+  flex:1;height:4px;background:var(--sunk);border-radius:2px;text-decoration:none;overflow:hidden;display:block;
+}
+.bar u i{display:block;height:100%;border-radius:2px}
+.bar b{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-variant-numeric:tabular-nums;font-weight:600;width:30px;text-align:right}
+
+/* ---------- flow diagram ---------- */
+figure{margin:30px 0}
+figcaption{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);letter-spacing:.05em;margin-top:12px;line-height:1.5}
+.diagram{background:var(--surface);border:1px solid var(--rule-strong);border-radius:4px;padding:20px 8px;overflow-x:auto}
+.diagram svg{display:block;min-width:660px;width:100%;height:auto}
+.svg-node{fill:var(--surface-2);stroke:var(--rule-strong)}
+.svg-node-live{fill:var(--accent-soft);stroke:var(--accent)}
+.svg-node-dead{fill:none;stroke:var(--critical);stroke-dasharray:4 3}
+.svg-lbl{fill:var(--ink);font-family:"IBM Plex Sans",sans-serif;font-size:11.5px;font-weight:600}
+.svg-sub{fill:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.06em}
+.svg-arrow{stroke:var(--accent);fill:none;stroke-width:1.6}
+.svg-arrow-weak{stroke:var(--critical);fill:none;stroke-width:1.4;stroke-dasharray:4 3}
+.svg-note{fill:var(--critical);font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;letter-spacing:.05em}
+.svg-note-ok{fill:var(--accent);font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;letter-spacing:.05em}
+
+/* ---------- question list ---------- */
+.qlist{counter-reset:q;list-style:none;padding:0;margin:24px 0}
+.qlist li{
+  counter-increment:q;position:relative;padding:14px 0 14px 44px;border-bottom:1px solid var(--rule);margin:0;
+}
+.qlist li:last-child{border-bottom:none}
+.qlist li::before{
+  content:counter(q,decimal-leading-zero);position:absolute;left:0;top:15px;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;color:var(--accent);
+}
+.qlist b{display:block;font-weight:600;margin-bottom:3px}
+.qlist span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
+.qlist span em{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:11.5px;color:var(--ink-2)}
+
+footer{
+  margin-top:70px;padding-top:24px;border-top:1.5px solid var(--rule-strong);
+  font-size:12px;color:var(--muted);max-width:var(--measure);
+}
+footer p{margin-bottom:10px}
+</style>
+
+<div class="shell">
+
+<header class="masthead">
+  <div class="eyebrow">Investment Committee Memorandum &nbsp;·&nbsp; Bittensor Subnet 1</div>
+  <h1>Apex is winning the <em>emission game</em>, not yet the customer game</h1>
+  <p class="standfirst">An independent business case and token-economic verification of Apex (SN1), operated by Macrocosmos — testing the 24 August dossier, the Const “meta-subnet” thesis, and the August 2026 robotics and burn-rate developments against the protocol mechanics that actually determine where value accrues.</p>
+  <div class="metastrip">
+    <div><span>Prepared</span><b>31 August 2026</b></div>
+    <div><span>Evidence cutoff</span><b>31 August 2026</b></div>
+    <div><span>Asset</span><b>SN1 alpha (Apex)</b></div>
+    <div><span>Operator</span><b>Macrocosmos</b></div>
+    <div><span>Classification</span><b>Diligence — not investment advice</b></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="rail" aria-label="Sections">
+  <a href="#s1"><b>01</b>Verdict</a>
+  <a href="#s2"><b>02</b>Protocol &amp; Const</a>
+  <a href="#s3"><b>03</b>PMF &amp; Commercial</a>
+  <a href="#s4"><b>04</b>Utopia Matrix</a>
+  <a href="#s5"><b>05</b>Tech &amp; Governance</a>
+  <a href="#s6"><b>06</b>Tokenomics &amp; Risk</a>
+  <a href="#s7"><b>07</b>Method &amp; Sources</a>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <div class="sechead"><div class="secnum">01</div><h2>Executive summary &amp; investment verdict</h2></div>
+  <div class="col">
+
+  <p class="lede">Three things were independently verified for this memo that the 24 August dossier did not resolve, and each one moves the conclusion. Together they replace the dossier’s “value capture is unclear” with something sharper and less comfortable: <strong>value capture is now well understood, mechanically sound, and entirely disconnected from customers.</strong></p>
+
+  <div class="callout">
+    <h4>The three verified mechanics</h4>
+    <ol style="margin-bottom:0">
+      <li><strong>A subnet’s share of network TAO emissions is <em>share<sub>i</sub> = p<sub>i</sub>(1−b<sub>i</sub>) ⁄ Σ p<sub>j</sub>(1−b<sub>j</sub>)</em></strong>, where <em>p</em> is the subnet’s EMA alpha price and <em>b</em> is the owner-set miner-burn rate. <span class="tag t-v">VERIFIED</span> Nothing in that formula references usage, revenue, output quality, or customers.</li>
+      <li><strong>The 24 July “miner burn → 0% and prize pools up &gt;8×” was one change, not two.</strong> Removing an ~88% burn multiplies the <em>(1−b)</em> term by ~8.3×, which raises both SN1’s TAO draw and its solver payout by the same factor. <span class="tag t-i">INFERRED</span> The “&gt;8×” figure is the arithmetic signature of the burn removal.</li>
+      <li><strong>That change was mechanically pro-holder, and correctly described by the team.</strong> It multiplies TAO flowing into the pool reserve ~8× while increasing the rate at which alpha reaches circulation only ~1.6×. <span class="tag t-i">INFERRED</span> This is the rare marketing claim in the file that survives verification.</li>
+    </ol>
+  </div>
+
+  <p>The uncomfortable corollary is that Apex’s single most value-accretive act of 2026 was a <em>parameter change</em>, not a product outcome. It required no customer, no competition, and no robot. It was a claim on other subnets’ share of a fixed emission pool — available to any subnet owner, imitable within one governance decision, and decaying in relative value as peers copy it.</p>
+
+  <h3>Core thesis</h3>
+
+  <div class="tbl"><table>
+    <caption>Scenario framing, twelve to twenty-four months</caption>
+    <thead><tr><th style="width:11%">Case</th><th class="num" style="width:9%">Weight</th><th>Thesis and what has to be true</th><th style="width:22%">Invalidator</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="k">Bull</td><td class="num">20%</td>
+        <td><strong>Apex becomes the network’s mechanism factory.</strong> The 8-weeks-to-2-hours compression is not a sales-velocity story — it is <em>ossification preparation</em>. If Const’s headless-subnet roadmap lands, every subnet needs automated, credibly-neutral incentive-mechanism manufacturing, and Apex is the only team building the machine that does it. The customer is <em>other subnets and the protocol itself</em>, not enterprises. Requires: agent-initiated competition <em>creation</em>, a fee sink denominated in alpha, and three or more unaffiliated paying owners.</td>
+        <td>Competition creation stays a human, curated, Macrocosmos-only act through Q1 2027.</td>
+      </tr>
+      <tr>
+        <td class="k">Base</td><td class="num">55%</td>
+        <td><strong>A well-run, high-velocity, emission-funded tournament platform.</strong> Real technical output, genuine open artifacts, no external revenue at scale. Alpha trades as Bittensor beta plus narrative, with an emission-share advantage defended by <em>b</em>=0 until peers replicate it. Activity remains healthy because the subsidy is healthy.</td>
+        <td>Sustained, audited external revenue — or its absence — settles this either way.</td>
+      </tr>
+      <tr>
+        <td class="k">Bear</td><td class="num">25%</td>
+        <td><strong>Subsidy normalisation.</strong> Peer subnets zero their own burn, erasing the relative emission gain; the robotics narrative decays after the novelty cycle; ~8× larger winner-takes-all payouts to cost-bearing sellers meet thin pool liquidity; solver attrition concentrates further; EMA price falls, which under the verified formula <em>mechanically reduces emissions</em>, which reduces prizes, which reduces solvers. The reflexive loop runs in reverse.</td>
+        <td>A genuine alpha-denominated fee sink, or validator reinvestment demand under Root Reborn.</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h3>Ratings</h3>
+
+  <div class="verdict">
+    <div class="vgrid">
+      <div class="vcell">
+        <span>Investor readiness</span>
+        <div class="vscore">3.5<small> / 10</small></div>
+        <div class="meter low"><i style="width:35%"></i></div>
+        <p>Mechanism now understood; disclosure still absent. Rights, insider wallets, fee disposition, executable liquidity and revenue remain undisclosed.</p>
+      </div>
+      <div class="vcell">
+        <span>Subnet readiness</span>
+        <div class="vscore">6.1<small> / 10</small></div>
+        <div class="meter mid"><i style="width:61%"></i></div>
+        <p>Raised from the dossier’s 5.8. Verified competition velocity, a rational burn decision and delivered robotics work are real; demand evidence is unchanged.</p>
+      </div>
+      <div class="vcell">
+        <span>Utopia alignment</span>
+        <div class="vscore">4.7<small> / 10</small></div>
+        <div class="meter mid"><i style="width:47%"></i></div>
+        <p>Strong on criteria the team controls (edge incentives, open-source velocity). Weak on every criterion the market must supply.</p>
+      </div>
+    </div>
+    <div class="vbody">
+      <p style="font-family:Newsreader,Georgia,serif;font-size:18px;line-height:1.45;margin-bottom:14px">Apex scores well on everything Macrocosmos controls and poorly on everything a market must supply.</p>
+      <p style="font-size:14px;color:var(--ink-2);margin-bottom:0">Every rating is a statement about <em>evidence quality</em>, not expected return. No buy, sell, hold, stake or allocation recommendation is made anywhere in this memorandum.</p>
+    </div>
+  </div>
+
+  <h3>Headline risk / reward</h3>
+
+  <p>The honest formulation for an investment committee is that <strong>the bull case for the token and the bull case for the business are not the same case</strong>, and over the next two to three quarters the token case is the stronger of the two. Emission share is improving for verified mechanical reasons. Commercial traction is not improving on any evidence available. An allocator who buys the fundamental story is not buying the thing that is currently working.</p>
+
+  <p>Reward is asymmetric only in the bull branch, and that branch depends on a customer Apex has not yet named: the protocol itself. Risk is concentrated in four places, in descending order of how much they should worry a committee: <strong>(i) protocol parameter risk</strong> — the emission regime changed twice in fourteen months and Root Reborn proposes a third change, so an SN1 holder’s return is more sensitive to Bittensor governance than to Apex’s product; <strong>(ii) subsidy normalisation</strong> — <em>b</em>=0 is a lever every competitor holds; <strong>(iii) liquidity</strong> — pool-derived pricing with undisclosed executable depth against ~8× larger winner payouts; <strong>(iv) disclosure</strong> — insider wallets, fee disposition and revenue remain unpublished, so concentration cannot be bounded.</p>
+
+  <div class="callout crit">
+    <h4>The single cheapest diligence item in this file</h4>
+    <p style="margin-bottom:0"><strong>Is the Apex submission fee denominated in TAO or in alpha, and is it burned, recycled, or paid to a Macrocosmos-controlled address?</strong> Public solver documentation states only that the wallet “must hold enough funds to cover the submission fee” and does not specify the disposition. <span class="tag t-x">UNRESOLVED</span> If the fee is TAO paid to a company address, Apex has <em>zero</em> customer-linked alpha demand. If it is alpha that is burned or recycled, it is the only genuine usage-to-token sink in the entire design. This is one on-chain query. It should be answered before any allocation decision, and it materially changes the value-capture map in section 06.</p>
+  </div>
+
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <div class="sechead"><div class="secnum">02</div><h2>Strategic positioning &amp; protocol context</h2></div>
+  <div class="col">
+
+  <h3>The 1,000-year federation versus the subnet that cannot ossify</h3>
+
+  <p>The founding Bittensor argument, from the whitepaper onward, is that intelligence should be valued peer-to-peer by a consensus mechanism that is <em>agnostic to what is being measured</em>. Yuma Consensus was explicitly designed so that the network would not calcify around any one definition of useful work — the whitepaper positions this against chains that write validation into the chain itself and thereby freeze the problem being solved. <span class="tag t-v">VERIFIED</span> Const’s eighteen-month path toward “headless,” fully ossified subnets is the logical endpoint: the protocol becomes permanent and neutral precisely because the mechanisms above it are replaceable.</p>
+
+  <p>Apex sits in an awkward position relative to that endpoint, and the tension is worth stating plainly because it is the most strategically consequential thing in this memo. <strong>Apex is one of the least ossifiable subnets on the network</strong> — not because the team is behind, but because its value proposition <em>is</em> human curatorial judgment. Somebody decides that humanoid parkour is a worthwhile problem this month and energy arbitrage the next. Somebody designs the objective function, chooses the hidden test conditions, allocates the emission share between competitions, and sets the burn dial. Every one of those is a discretionary act by an identified operator. A headless Apex is not a smaller version of today’s Apex; it is a different product.</p>
+
+  <div class="pull">There are only two futures for Apex under ossification: it automates the manufacture of mechanisms, or it becomes the thing the roadmap is designed to remove. <b>The 8-weeks-to-2-hours program is the first credible evidence it has chosen the first.</b></div>
+
+  <p>This reframing matters commercially. Read as a sales story, “we can launch a competition in two hours” is a cost improvement to a product with no verified paying customers — a 340× reduction in the cost of producing something nobody has yet bought. Read as an ossification story, it is the beginning of an automated mechanism factory for a protocol that will shortly need one, where the customer is other subnets and the protocol itself. The second reading is the only version of the bull case that survives contact with the evidence, and notably <em>it is not the case Macrocosmos itself makes publicly.</em></p>
+
+  <h3>Apex as an agent-native “meta-subnet”: what is true and what is overstated</h3>
+
+  <p>Const’s March 2026 post — <em>“Apex’s route of becoming the meta subnet subnet is genuinely unique… Does the mechanism of all mechanisms that don’t include themselves include itself?”</em> — is the strongest public endorsement in the file. <span class="tag t-d">DOSSIER</span> The underlying capability is real and was independently confirmed against the repository’s agent documentation.</p>
+
+  <div class="tbl"><table>
+    <caption>Agent-native claim, tested against repository documentation</caption>
+    <thead><tr><th style="width:26%">Claimed capability</th><th style="width:14%">Status</th><th>Finding</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Discover competitions</td><td><span class="chip c-ok">Confirmed</span></td><td><code>apex competitions</code>, <code>apex competitions -c &lt;ID&gt;</code> return machine-readable competition detail. <span class="tag t-v">VERIFIED</span></td></tr>
+      <tr><td class="k">Read documentation</td><td><span class="chip c-ok">Confirmed</span></td><td><code>apex docs</code> retrieves specifications and rules programmatically; <code>AGENTS.md</code> is written for machine consumption. <span class="tag t-v">VERIFIED</span></td></tr>
+      <tr><td class="k">Check scores</td><td><span class="chip c-ok">Confirmed</span></td><td><code>apex result &lt;ID&gt;</code> and <code>apex list -c &lt;ID&gt;</code> close the feedback loop without a human. <span class="tag t-v">VERIFIED</span></td></tr>
+      <tr><td class="k">Submit with no human in the loop</td><td><span class="chip c-warn">Qualified</span></td><td>Agents can write <code>.apex.config.json</code> directly for headless operation, but the same documentation states the <strong>coldkey password is requested to authorise the submission fee</strong>. Full autonomy therefore requires an unencrypted or pre-authorised coldkey — a materially weaker security posture that the “no human in the loop” framing does not disclose. <span class="tag t-v">VERIFIED</span></td></tr>
+      <tr><td class="k">Meta-subnet: a mechanism of mechanisms</td><td><span class="chip c-crit">Not yet</span></td><td>Agents can <em>consume</em> mechanisms. They cannot <em>create</em> them. No public interface lets an agent define, fund and launch a competition. Until it does, Apex is an agent-native <em>marketplace</em>, not a mechanism-generating meta-layer. <span class="tag t-i">INFERRED</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The distinction in the last row is the whole thesis, not a quibble. Const’s self-reference joke only lands if the mechanism can instantiate mechanisms — including itself. Today an agent can enter a competition; it cannot pose one. <strong>The gap between “agents can solve problems here” and “agents can define what problems are worth solving here” is the gap between a subnet and a meta-subnet</strong>, and it is also, not coincidentally, the gap between a curated platform and an ossifiable one. Agent-initiated competition creation is therefore the single highest-signal roadmap item to watch; it simultaneously validates the meta-subnet claim, unlocks the bull case, and resolves the ossification tension.</p>
+
+  <h3>Macrocosmos execution: SN1, SN9, SN13</h3>
+
+  <p>Multi-subnet delivery is genuine and is the strongest non-financial fact in the file. Const’s June 2026 defence — <em>“when Macrocosmos is delivering massively on 9 and increasingly on 1 and 13 still while your teams silently took money and ran?”</em> — is a real endorsement of operating capability. <span class="tag t-d">DOSSIER</span> But read the qualifiers rather than the sentiment: SN9 gets <em>“massively.”</em> SN1 gets <em>“increasingly.”</em> Const graded them differently in the same clause, and the memo should not launder that into uniform validation.</p>
+
+  <p>The broader pattern matters more than any single line. Across all of 2026 the public record contains one substantive endorsement (March), one defensive aside grouping three subnets (June), and one retweet (August). That is <strong>weak-form endorsement being cited as strong-form validation</strong>. None of it addresses commercial traction, external revenue, token value capture, insider concentration, or governance — the six questions on which this asset is actually undecidable. A co-founder saying a product is novel is not a co-founder saying it is a business, and no reading of the 2026 corpus supports the second.</p>
+
+  <h3>Founder endorsement versus operational dependency</h3>
+
+  <div class="tbl"><table>
+    <caption>Macro claim against micro record</caption>
+    <thead><tr><th style="width:32%">Protocol-level framing</th><th>Operating reality in the record</th></tr></thead>
+    <tbody>
+      <tr><td>Credibly neutral, agnostic validation via Yuma Consensus <span class="tag t-v">V</span></td><td>Hidden test sets, scoring configuration and reveal timing are held by the interested party. Reveal and score-ordering inconsistencies were live issues 19–22 August. <span class="tag t-d">D</span></td></tr>
+      <tr><td>Permissionless participation <span class="tag t-v">V</span></td><td>Solving is permissionless; <em>problem-setting is not</em>. Competition supply is leadership-curated and leadership-funded. <span class="tag t-d">D</span></td></tr>
+      <tr><td>Decentralised, independently operable subnet <span class="tag t-d">D</span></td><td>Validators depend on Macrocosmos-hosted orchestration, queues, artifact storage and dashboards. No independent score reproduction is evidenced. <span class="tag t-d">D</span></td></tr>
+      <tr><td>Headless subnets within eighteen months <span class="tag t-d">D</span></td><td>Round delays, queue restarts and payment failures are resolved by named individuals restarting processes. <span class="tag t-d">D</span></td></tr>
+      <tr><td>Market-driven emission allocation <span class="tag t-v">V</span></td><td>Allocation responds to EMA price and an owner-set burn dial. Neither responds to customers. <span class="tag t-v">V</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Key-person risk is mispriced — and it sits at the protocol layer</h3>
+
+  <p>The dossier locates key-person risk inside Macrocosmos: named operators restart queues, investigate incidents and curate competitions. That is correct and it is the smaller of the two exposures.</p>
+
+  <p>The larger one is this. Under the verified formula, SN1’s emission draw is a function of protocol parameters set at the Bittensor layer, and <strong>that layer has been rewritten twice in fourteen months</strong>: price-proportional allocation from February 2025, replaced in November 2025 by a net-staking-inflow mechanism using a thirty-day-half-life EMA, then reverted to a price-based EMA model around June 2026. <span class="tag t-v">VERIFIED</span> Root Reborn — unveiled by Const on 16 June 2026, no on-chain vote scheduled — proposes a third rewrite, converting validators from automatic sellers of subnet tokens into discretionary allocators across subnet baskets. <span class="tag t-v">VERIFIED</span> A parallel conviction mechanism scores participants on locked amount and lock duration. <span class="tag t-v">VERIFIED</span></p>
+
+  <div class="callout warn">
+    <h4>Implication for the risk register</h4>
+    <p style="margin-bottom:0">Over the last fourteen months, changes in Bittensor’s emission regime have had a larger and faster effect on SN1 alpha’s cash-flow profile than anything Apex shipped. An allocation to SN1 alpha is, in significant part, <strong>an unhedged position in Bittensor governance</strong> — and specifically in the judgment of one person whose recent public attention is directed at Affine, Teutonic (SN3) and protocol design rather than at SN1. Committees that price this as a subnet-execution bet are pricing the wrong variable.</p>
+  </div>
+
+  <p>Root Reborn deserves a specific read for SN1 because it cuts both ways. It would create the first structural, non-speculative demand channel in the design: validators reinvesting yield into chosen subnet baskets instead of mechanically selling alpha each block. SN1’s high staking yield and now-zero burn make it a plausible allocation target, and reduced mechanical sell pressure is directly helpful against the enlarged winner payouts described in section 06. But it converts emission allocation into a discretionary relationship market — validator favouritism is the named risk in the public debate — and it <em>amplifies</em> the reflexivity this memo identifies as the core structural flaw. Under Root Reborn, being <em>believed to be</em> a good subnet matters even more, and <em>being used by customers</em> matters no more than it does today.</p>
+
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <div class="sechead"><div class="secnum">03</div><h2>Product-market fit &amp; commercial sustainability</h2></div>
+  <div class="col">
+
+  <h3>Sizing the subsidy against the revenue</h3>
+
+  <p>The most useful thing a committee can be given here is an order-of-magnitude ratio rather than another list of missing disclosures. Post-halving — the first halving occurred in December 2025 — network issuance is <strong>0.5 TAO per block, roughly 3,600 TAO per day</strong>. <span class="tag t-v">VERIFIED</span> The only revenue-linked figure locatable in public Macrocosmos-adjacent commentary is a buyback of <strong>~40–50 TAO per month</strong>. <span class="tag t-p">SINGLE-SOURCE</span> Entity attribution for that figure is unverified and it may not refer to SN1 at all; it is used here only as a generous ceiling.</p>
+
+  <div class="tbl"><table>
+    <caption>Protocol subsidy versus revenue-linked buying — illustrative, assumptions stated</caption>
+    <thead><tr><th>Quantity</th><th class="num">SN1 share 1%</th><th class="num">SN1 share 2%</th><th class="num">SN1 share 3%</th></tr></thead>
+    <tbody>
+      <tr><td class="k">TAO/day into SN1 pool reserve</td><td class="num">36</td><td class="num">72</td><td class="num">108</td></tr>
+      <tr><td class="k">TAO/month into SN1 pool reserve</td><td class="num">~1,095</td><td class="num">~2,190</td><td class="num">~3,285</td></tr>
+      <tr><td class="k">Cited buyback as % of that inflow</td><td class="num">~4.1%</td><td class="num">~2.1%</td><td class="num">~1.4%</td></tr>
+      <tr><td class="k">Subsidy-to-revenue multiple</td><td class="num">~24×</td><td class="num">~49×</td><td class="num">~73×</td></tr>
+    </tbody>
+  </table></div>
+
+  <p style="font-size:13.5px;color:var(--muted)">Assumptions: 0.5 TAO/block × 7,200 blocks/day <span class="tag t-v">V</span>; SN1 realised emission share is the input variable and must be read from chain <span class="tag t-x">UNRESOLVED</span>; buyback taken at the top of the cited 40–50 TAO range and attributed entirely to SN1 <span class="tag t-p">P</span>. The conclusion is insensitive to the assumptions: <strong>the subsidy exceeds revenue-linked buying by roughly one and a half orders of magnitude at any plausible emission share above 0.05%.</strong></p>
+
+  <p>Stated without hedging: <strong>Apex is approximately 98% protocol-subsidised at the pool level.</strong> That is not an accusation — it is the normal condition of nearly every subnet, and the dossier’s finding that this is unproven was correct only because nobody had put the arithmetic on one page. What the arithmetic establishes is a threshold. For external revenue to become a <em>material</em> input to SN1 alpha rather than a press release, it must grow by a factor of roughly fifty. Nothing in the record suggests a path to that inside twenty-four months, and the committee should treat any revenue announcement below ~1,000 TAO-equivalent per month as immaterial to the token thesis regardless of how it is framed.</p>
+
+  <h3>Competition track record</h3>
+
+  <div class="tbl"><table>
+    <caption>Delivered competitions, May–August 2026, with commercial read</caption>
+    <thead><tr><th style="width:20%">Track</th><th style="width:12%">Period</th><th style="width:15%">Demand source</th><th>Commercial read</th></tr></thead>
+    <tbody>
+      <tr><td class="k">RL Tron</td><td>6 May</td><td><span class="chip c-neu">Internal</span></td><td>Game-RL benchmark. Scoring and timeout revisions on 14 and 27 May indicate mechanism design in flight after launch. No downstream consumer.</td></tr>
+      <tr><td class="k">Aurelius (steering)</td><td>22 Jun – 31 Jul</td><td><span class="chip c-warn">Partner</span></td><td>The only track with a named external counterparty. Alignment/steering work. <strong>No evidence of payment, contract or deployed artifact.</strong> Partnership ≠ revenue; the distinction is load-bearing and the dossier does not make it.</td></tr>
+      <tr><td class="k">Text clustering</td><td>22 Jul</td><td><span class="chip c-neu">Intra-group</span></td><td>Supports Macrocosmos’ own SN13 Data Universe. CPU-only, fresh-data design is good mechanism practice. Economically this is <em>intra-group transfer</em>, not external demand.</td></tr>
+      <tr><td class="k">Humanoid parkour</td><td>13 Aug</td><td><span class="chip c-neu">Internal</span></td><td>MuJoCo control; run, jump, climb, balance. Baseline beaten quickly; diverse policies emerged. Genuine capability demonstration. Emission-configuration incident at launch.</td></tr>
+      <tr><td class="k">Multi-event series</td><td>19 Aug</td><td><span class="chip c-neu">Internal</span></td><td>Same MuJoCo harness, re-parameterised. Emission shares reallocated. Explicitly framed by the team as a velocity proof.</td></tr>
+      <tr><td class="k">Robotics hexathlon</td><td>Late Aug</td><td><span class="chip c-neu">Internal</span></td><td>Six events, ~50 submissions, reported “superhuman long jump.” See the caveat below — this claim is the most testable in the August narrative and it cuts both ways.</td></tr>
+      <tr><td class="k">Energy arbitrage</td><td>26 Aug</td><td><span class="chip c-neu">Internal</span></td><td><strong>The most commercially legible track in the set.</strong> Battery/energy dispatch optimisation has real buyers with real P&amp;L and an obvious willingness to pay. It is also the strongest evidence for cross-domain launch velocity, since it shares no substrate with the MuJoCo work. A retrospective was promised; it should be demanded.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><strong>Read across the table and one fact dominates: in four months of intensive delivery, the count of verified externally-paying competition owners is zero.</strong> Six of seven tracks are internally or intra-group sourced. The seventh has a partner but no evidenced payment. This is the same conclusion the 24 August dossier reached, and four additional weeks of exceptional shipping velocity did not change it — which is itself the finding. Velocity and demand are independent variables here, and only one of them is being optimised.</p>
+
+  <div class="callout warn">
+    <h4>On “superhuman long jump”</h4>
+    <p>Emergent superhuman performance in a physics simulator is, at least as often, a <strong>reward-hacking signature rather than a capability signature</strong>. Contact-dynamics and integrator exploits are the canonical failure mode of MuJoCo-based control benchmarks, and “the policy discovered something no human would do” describes both outcomes identically from the leaderboard’s point of view.</p>
+    <p style="margin-bottom:0">This is cheap to resolve and highly diagnostic. Ask for the winning policy’s score under <strong>randomised physics parameters and held-out contact models</strong>. If it holds, Apex has a real capability result and a partial answer to the validation-isomorphism criticism in section 04. If it collapses, the headline result is a benchmark exploit — and the same competition-design compression that produced it in two hours is the reason it was not caught.</p>
+  </div>
+
+  <h3>The 8-weeks-to-2-hours claim, tested</h3>
+
+  <p>The co-owner update of 28 August reports launch time compressed from roughly eight weeks to approximately two hours, with an end-of-month stage-gate and demo, a public discussion planned at Exploit, and trial access opening shortly for technically capable participants. <span class="tag t-p">SINGLE-SOURCE, PRIVATE</span> The public August record is consistent with it, and the claim should be taken seriously rather than discounted.</p>
+
+  <p>It should also be decomposed, because a ~340× compression is not uniform across the work. Parkour → multi-event → hexathlon is <em>one substrate re-parameterised three times</em>; that demonstrates templating, which is valuable but is not general-purpose competition manufacturing. Energy arbitrage is the load-bearing datapoint precisely because it shares nothing with the robotics harness.</p>
+
+  <div class="tbl"><table>
+    <caption>Where the eight weeks actually went — the question to put at the stage-gate</caption>
+    <thead><tr><th style="width:34%">Launch stage</th><th style="width:20%">Compressible?</th><th>Assessment</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Environment / sandbox image</td><td><span class="chip c-ok">Yes</span></td><td>Containerisation and harness reuse are genuinely templatable. Credible.</td></tr>
+      <tr><td class="k">Baseline &amp; scaffolding</td><td><span class="chip c-ok">Yes</span></td><td>A few hundred lines for the MuJoCo tracks. Credible.</td></tr>
+      <tr><td class="k">Scoring pipeline &amp; leaderboard</td><td><span class="chip c-ok">Yes</span></td><td>Shared infrastructure across all competitions. Credible.</td></tr>
+      <tr><td class="k">Objective-function design</td><td><span class="chip c-warn">Partly</span></td><td>Templatable within a domain; genuinely novel for a new domain. This is where the honest number sits between two hours and two weeks.</td></tr>
+      <tr><td class="k">Adversarial / anti-gaming review</td><td><span class="chip c-crit">No</span></td><td><strong>This is what took eight weeks, and it is the step most likely to have been compressed away.</strong> You cannot red-team an objective function in two hours. The 19–22 August reveal and score-ordering issues, and the unaudited “superhuman” result, are exactly the leading indicators you would expect if this gate is now thin.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The strategic point survives the scepticism. Compressing launch cost attacks the supply side, and the binding constraint across every piece of evidence in this file is <em>demand</em>. But cheap supply changes what is affordable to try: it makes a genuine design-partner program nearly free to run, and the “guinea pig” trials are the right vehicle. <strong>The trials should therefore be structured as a paid design-partner program from day one</strong> — even at a token price — because the one thing Apex has never tested is whether anybody outside the ecosystem will pay anything at all. Running them free reproduces the existing evidence gap at higher velocity.</p>
+
+  <h3>ROI, uplift and artifact deployment</h3>
+
+  <p>The dossier’s KPI framework is sound and none of it is populated. Four months on, the position is unchanged: no baseline-to-winner uplift published against a fixed reference, no out-of-sample uplift ratio, no integration or deployment rate, no time-to-value, no owner cost, no repeat use, no production persistence. <span class="tag t-x">UNRESOLVED</span> The August robotics work makes two of these newly measurable at near-zero cost — held-out-physics uplift and sim-to-real transfer — and publishing either would be the fastest available upgrade to the commercial case. Their continued absence, in a period when the team was publishing daily, is weak evidence that the measurements were not favourable, though it is equally consistent with a team optimising for launch velocity over instrumentation.</p>
+
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <div class="sechead"><div class="secnum">04</div><h2>Subnet utopia alignment matrix</h2></div>
+  <div class="col">
+
+  <p class="lede">Apex measured against Const’s seven-point blueprint for a high-performing, value-accruing subnet. The pattern in the scores is more informative than any individual score: Apex performs on the criteria that reward engineering discipline and fails on the criteria that require a market.</p>
+
+  <div class="tbl"><table>
+    <caption>Seven-criteria alignment assessment</caption>
+    <thead><tr><th style="width:4%">#</th><th style="width:19%">Criterion</th><th style="width:15%">Score</th><th>Assessment</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td><td class="k">Crisp, hard-to-game objective metrics</td>
+        <td><div class="bar"><u><i style="width:60%;background:var(--caution)"></i></u><b>6.0</b></div></td>
+        <td><strong>For:</strong> genuine objective functions <em>f(x) → ℝ</em>, sandboxed execution on identical terms, fresh rounds, hidden conditions, improvement thresholds and winner carry-over — a real strict-improvement gate, which is the hard part and Apex has it. <strong>Against:</strong> hidden tests are controlled by the interested party; reveal-timing and score-ordering inconsistencies were unresolved at cutoff; no immutable round manifests, no published appeals process, no independent benchmark audit; the flagship “superhuman” result is unaudited for reward hacking. Compressed launch cycles put continuous pressure on this criterion.</td>
+      </tr>
+      <tr>
+        <td class="num">2</td><td class="k">Permissionless, edge-incentivised execution</td>
+        <td><div class="bar"><u><i style="width:80%;background:var(--affirm)"></i></u><b>8.0</b></div></td>
+        <td><strong>Apex’s strongest criterion.</strong> Solvers bear the full cost of architecture search and policy training — MuJoCo training compute sits entirely on the miner. The CLI is permissionless, submission is open to humans and agents alike, and fees deter spam. <strong>Deduction:</strong> evaluation compute is <em>not</em> pushed to the edge — GPU-heavy scoring runs on Macrocosmos-operated validators, so the cost structure is barbelled rather than fully edge-borne. Hardware requirements remain undocumented, which raises solver entry cost through uncertainty rather than price.</td>
+      </tr>
+      <tr>
+        <td class="num">3</td><td class="k">Validation-to-inference isomorphism</td>
+        <td><div class="bar"><u><i style="width:30%;background:var(--critical)"></i></u><b>3.0</b></div></td>
+        <td><strong>The criterion Apex structurally fails, and the failure is by design rather than by neglect.</strong> Apex scores artifacts in a sandbox against a synthetic objective. There is no production inference path being sampled — nobody consumes a humanoid policy in production and pays per call. Validation is a <em>tournament</em>, not a mirror of consumption. The uncomfortable corollary: legacy SN1, as an LLM-inference subnet, scored <em>better</em> on this criterion than today’s competition platform. <strong>The 2026 pivot bought optionality and heterogeneity at the direct cost of isomorphism</strong>, and that trade is the root cause of criterion 4’s score as well.</td>
+      </tr>
+      <tr>
+        <td class="num">4</td><td class="k">Genuine external revenue &amp; value routed to alpha</td>
+        <td><div class="bar"><u><i style="width:20%;background:var(--critical)"></i></u><b>2.0</b></div></td>
+        <td>Zero verified externally-paying competition owners across seven tracks in four months. The only cited buyback figure is ~2% of protocol inflow at a 2% emission share, entity attribution unverified. No evidenced auto-staking, no evidenced alpha-denominated fee sink, no published revenue-recognition entity. Submission-fee disposition is unspecified in public documentation — the one item that could move this score cheaply.</td>
+      </tr>
+      <tr>
+        <td class="num">5</td><td class="k">Tokenomics designed for holding</td>
+        <td><div class="bar"><u><i style="width:40%;background:var(--caution)"></i></u><b>4.0</b></div></td>
+        <td><strong>For:</strong> zero burn deepens the pool’s TAO reserve materially faster than it adds circulating alpha (section 06); staking yield is high; protocol-level conviction locking is available to holders. <strong>Against:</strong> winner-takes-all now delivers ~8× more alpha to cost-bearing sellers with USD-denominated compute bills; the burn was a supply sink and it was removed; no disclosed lockups, vesting or insider sale restrictions. Net read: the design was tuned for <em>activity</em> and <em>emission capture</em>, both of which it achieves well. Holding is a hoped-for side effect, not a designed one.</td>
+      </tr>
+      <tr>
+        <td class="num">6</td><td class="k">Rapid open-source iteration &amp; transparency</td>
+        <td><div class="bar"><u><i style="width:70%;background:var(--affirm)"></i></u><b>7.0</b></div></td>
+        <td><strong>Velocity is excellent</strong> — ~3,000 commits, v4.3.6 at cutoff, public CLI, validator package, competition repositories, and agent-readable documentation that materially exceeds ecosystem norms. <strong>Transparency is partial:</strong> orchestration, hidden test sets, dashboards, queue management and payment paths are not public. Release churn and documentation/reveal mismatches recur. High marks for what is open; the closed surface is precisely the surface that matters for integrity.</td>
+      </tr>
+      <tr>
+        <td class="num">7</td><td class="k">Net value creation for TAO &amp; alpha holders</td>
+        <td><div class="bar"><u><i style="width:30%;background:var(--critical)"></i></u><b>3.0</b></div></td>
+        <td>As currently structured SN1 is a <strong>net claimant on network emissions rather than a net contributor to them</strong>: zero burn maximises its draw on a fixed pool, and no verified external cash enters the network through it. It does create real public goods — open artifacts, reusable benchmarks, disclosed solutions that compound for later solvers — but that value is unpriced and uncaptured by either TAO or alpha holders. Positive for the ecosystem’s commons; not yet positive for its balance sheet.</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout">
+    <h4>Composite: 4.7 / 10</h4>
+    <p style="margin-bottom:0">Mean of the seven criteria, unweighted. Weighted toward the value-accrual criteria that Const’s blueprint actually treats as decisive — 3, 4 and 7 — the composite falls to <strong>2.7</strong>. Weighted toward the execution criteria — 1, 2 and 6 — it rises to <strong>7.0</strong>. That 4.3-point spread <em>is</em> the investment case: an unusually well-run engineering organisation attached to a value-capture design that has not been built yet.</p>
+  </div>
+
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <div class="sechead"><div class="secnum">05</div><h2>Technical, operational &amp; governance architecture</h2></div>
+  <div class="col">
+
+  <h3>Repository and agent surface</h3>
+
+  <p>The public monorepo separates CLI, validator and shared competition components with a plugin-like competition model, typed Python, strict linting intent and a lockfile. <span class="tag t-d">DOSSIER</span> Independent inspection confirms the solver and agent surfaces described above, a coherent <code>submit → sandbox → score → leaderboard → reward</code> pipeline, and documentation written for machine consumption. <span class="tag t-v">VERIFIED</span> On architecture and developer experience this is above the ecosystem median and the dossier’s scores of 4 and 3 are fair.</p>
+
+  <p>What is <em>not</em> public is the part that determines whether scores can be trusted: orchestration, evaluation queue management, artifact storage, hidden test data, and per-competition scoring configuration. Validator documentation describes isolated sandboxes and identical-terms evaluation but specifies neither hardware requirements, weight-setting behaviour, hidden-test handling, nor any dependency boundary on Macrocosmos-hosted services. <span class="tag t-v">VERIFIED — by absence</span> An independent operator reading the public documentation could not currently determine what they would need to run in order to reproduce a score without Macrocosmos.</p>
+
+  <h3>Sandboxing as the load-bearing security control</h3>
+
+  <p>Apex executes arbitrary participant-supplied code — including, now, trained model weights loaded into a physics simulator — on validator infrastructure. The sandbox is therefore not a feature; it is the only thing standing between an open submission endpoint and validator compromise. The dossier scores security at 2/10 on the grounds that no independent review, bug bounty or documented trust boundary is evidenced, and nothing found for this memo contradicts that. <span class="tag t-x">UNRESOLVED</span></p>
+
+  <p>Two properties raise the stakes above the dossier’s framing. First, the attack surface now includes deserialisation of submitted model weights, a well-known and frequently-exploited class distinct from code sandboxing. Second, competition-launch compression means new evaluation harnesses reach production faster than any review cadence that existed when the eight-week process was in place. <strong>An independent review of the sandbox and orchestrator is the highest-value technical spend available to Macrocosmos</strong>, and it is a precondition for the independent-validator program that everything else in the decentralisation story depends on.</p>
+
+  <h3>Operational centralisation</h3>
+
+  <div class="tbl"><table>
+    <caption>Control surfaces and who holds them</caption>
+    <thead><tr><th style="width:30%">Surface</th><th style="width:16%">Holder</th><th>Consequence for a token holder</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Miner burn rate <em>b</em></td><td><span class="chip c-crit">Owner</span></td><td>Directly sets the subnet’s emission draw via the <em>(1−b)</em> term <em>and</em> the split between destroyed and circulating alpha. Changed unilaterally on 24 July with immediate effect. <strong>The single most consequential unilateral power in the design.</strong></td></tr>
+      <tr><td class="k">Emission allocation between competitions</td><td><span class="chip c-crit">Owner</span></td><td>Determines which solvers earn. Reallocated on 19 August. No notice period, no appeal.</td></tr>
+      <tr><td class="k">Competition sourcing &amp; funding</td><td><span class="chip c-crit">Owner</span></td><td>Sole supply channel. Ossification-incompatible. Not permissionless.</td></tr>
+      <tr><td class="k">Hidden test sets &amp; reveal timing</td><td><span class="chip c-crit">Owner</span></td><td>Integrity rests on the operator’s good faith. Live inconsistencies at cutoff.</td></tr>
+      <tr><td class="k">Orchestration, queues, storage</td><td><span class="chip c-crit">Owner</span></td><td>No evidenced independent failover. Macrocosmos outage is a subnet outage.</td></tr>
+      <tr><td class="k">Solver participation</td><td><span class="chip c-ok">Open</span></td><td>Genuinely permissionless. The decentralised part of the system is the part that bears cost.</td></tr>
+      <tr><td class="k">Alpha staking &amp; transfer</td><td><span class="chip c-ok">Protocol</span></td><td>Chain-enforced, outside operator control.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Governance and token-holder rights</h3>
+
+  <p>No binding token-holder governance rights over Apex are evidenced anywhere in the public record. <span class="tag t-x">UNRESOLVED</span> Alpha confers staking and registration utility under protocol mechanics; it confers no vote over burn rate, emission allocation, competition selection, scoring rules, treasury or roadmap — the six levers that determine outcomes. Holders are exposed to unilateral parameter changes with no notice requirement, no appeals mechanism and no disclosed emergency or succession process.</p>
+
+  <p>The protocol layer partially compensates, and this is worth stating fairly: Bittensor’s conviction mechanism gives locked stake a governance weight scaled by duration <span class="tag t-v">VERIFIED</span>, and the published roadmap contemplates incentive-layer decentralisation across 2026–2027 with the core team ceding control. <span class="tag t-v">VERIFIED</span> But that is <em>protocol</em> governance, not <em>subnet</em> governance. It gives an SN1 holder a voice in how Bittensor allocates emissions; it gives them no voice in how Apex spends them. For an asset whose returns are dominated by the burn dial and the emission formula, that division leaves the holder with influence over the variable they cannot predict and none over the variable the operator can change overnight.</p>
+
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <div class="sechead"><div class="secnum">06</div><h2>Token economics &amp; investor risk register</h2></div>
+  <div class="col">
+
+  <h3>Complete value-capture map</h3>
+
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 700 300" role="img" aria-label="Value capture map showing a closed reflexive emission loop that functions, and a broken customer-to-alpha path that does not.">
+        <defs>
+          <marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--accent)"/></marker>
+          <marker id="ahw" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--critical)"/></marker>
+        </defs>
+
+        <text x="8" y="20" class="svg-note-ok">LOOP A — OPERATIVE: reflexive emission capture</text>
+
+        <rect x="8" y="32" width="118" height="44" rx="3" class="svg-node-live"/>
+        <text x="20" y="52" class="svg-lbl">EMA alpha price</text><text x="20" y="66" class="svg-sub">MARKET BELIEF</text>
+
+        <rect x="158" y="32" width="118" height="44" rx="3" class="svg-node-live"/>
+        <text x="170" y="52" class="svg-lbl">Emission share</text><text x="170" y="66" class="svg-sub">p(1−b) / Σ p(1−b)</text>
+
+        <rect x="308" y="32" width="118" height="44" rx="3" class="svg-node-live"/>
+        <text x="320" y="52" class="svg-lbl">Prize pool</text><text x="320" y="66" class="svg-sub">ALPHA TO WINNER</text>
+
+        <rect x="458" y="32" width="118" height="44" rx="3" class="svg-node-live"/>
+        <text x="470" y="52" class="svg-lbl">Solver quality</text><text x="470" y="66" class="svg-sub">OUTPUT / NARRATIVE</text>
+
+        <path d="M126,54 H154" class="svg-arrow" marker-end="url(#ah)"/>
+        <path d="M276,54 H304" class="svg-arrow" marker-end="url(#ah)"/>
+        <path d="M426,54 H454" class="svg-arrow" marker-end="url(#ah)"/>
+        <path d="M576,54 H614 Q634,54 634,74 V96 Q634,116 614,116 H88 Q68,116 68,96 V82" class="svg-arrow" marker-end="url(#ah)"/>
+        <text x="330" y="132" class="svg-note-ok">FEEDBACK: better output → stronger narrative → more staking inflow → higher price</text>
+
+        <rect x="8" y="24" width="668" height="118" rx="4" fill="none" stroke="var(--accent)" stroke-width="1" opacity=".35"/>
+
+        <text x="8" y="182" class="svg-note">LOOP B — NOT OPERATIVE: customer-funded demand</text>
+
+        <rect x="8" y="194" width="118" height="44" rx="3" class="svg-node"/>
+        <text x="20" y="214" class="svg-lbl">Problem owner</text><text x="20" y="228" class="svg-sub">0 VERIFIED PAYING</text>
+
+        <rect x="158" y="194" width="118" height="44" rx="3" class="svg-node"/>
+        <text x="170" y="214" class="svg-lbl">Fee paid</text><text x="170" y="228" class="svg-sub">TAO OR ALPHA?</text>
+
+        <rect x="308" y="194" width="118" height="44" rx="3" class="svg-node-dead"/>
+        <text x="320" y="214" class="svg-lbl">Alpha sink</text><text x="320" y="228" class="svg-sub">NOT EVIDENCED</text>
+
+        <rect x="458" y="194" width="118" height="44" rx="3" class="svg-node-dead"/>
+        <text x="470" y="214" class="svg-lbl">Holder value</text><text x="470" y="228" class="svg-sub">INDIRECT ONLY</text>
+
+        <path d="M126,216 H154" class="svg-arrow-weak" marker-end="url(#ahw)"/>
+        <path d="M276,216 H304" class="svg-arrow-weak" marker-end="url(#ahw)"/>
+        <path d="M426,216 H454" class="svg-arrow-weak" marker-end="url(#ahw)"/>
+        <text x="150" y="264" class="svg-note">BREAK POINT — fee denomination and disposition undisclosed</text>
+        <path d="M215,254 V240" class="svg-arrow-weak" marker-end="url(#ahw)"/>
+      </svg>
+    </div>
+    <figcaption>Loop A is closed, verified and currently running. Loop B is the one every marketing description implies and no evidence supports. The break sits at a single undisclosed fact — whether the submission fee is denominated in alpha and destroyed, or in TAO and banked.</figcaption>
+  </figure>
+
+  <p><strong>Direct answer to the mandate’s first question.</strong> Increased customer usage does <em>not</em> currently drive non-speculative demand or a fee sink for SN1 alpha. Value capture is <strong>entirely indirect</strong>, operating through two channels only: (i) the protocol’s price-weighted emission allocation, which responds to the alpha price and the owner’s burn setting rather than to any usage variable; and (ii) pool staking mechanics, where buying alpha requires TAO and incurs slippage. Technical competition improves outputs, and improved outputs may improve the narrative, and an improved narrative may attract staking inflow that raises the EMA price that raises the emission share. That chain is real but it is <em>reflexive and belief-mediated at every link</em>. There is no step in it at which a customer’s payment mechanically creates alpha demand.</p>
+
+  <h3>Decoding 24 July: what actually happened to holders</h3>
+
+  <div class="tbl"><table>
+    <caption>Mechanism ledger — before and after the burn change, as fractions of subnet alpha emission</caption>
+    <thead><tr><th style="width:30%">Quantity</th><th class="num">Before</th><th class="num">After</th><th class="num">Δ</th><th style="width:26%">Read</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Miner burn <em>b</em></td><td class="num">~0.88</td><td class="num">0.00</td><td class="num">—</td><td>Inferred from “&gt;8×” <span class="tag t-i">I</span></td></tr>
+      <tr><td class="k">Emission-share factor (1−<em>b</em>)</td><td class="num">0.12</td><td class="num">1.00</td><td class="num">~8.3×</td><td>Formula verified <span class="tag t-v">V</span></td></tr>
+      <tr><td class="k">TAO/day into pool reserve</td><td class="num">1.0×</td><td class="num">~8.2×</td><td class="num">+720%</td><td class="c-ok">Pro-holder</td></tr>
+      <tr><td class="k">Owner take (18%)</td><td class="num">0.180</td><td class="num">0.180</td><td class="num">0%</td><td>Unchanged share, ~8× more TAO-denominated</td></tr>
+      <tr><td class="k">Validator + staker (41%)</td><td class="num">0.410</td><td class="num">0.410</td><td class="num">0%</td><td>Unchanged share</td></tr>
+      <tr><td class="k">Miner alpha reaching circulation</td><td class="num">0.049</td><td class="num">0.410</td><td class="num">~8.3×</td><td class="c-warn">New sell-side supply</td></tr>
+      <tr><td class="k"><strong>Total alpha reaching circulation</strong></td><td class="num">0.639</td><td class="num">1.000</td><td class="num">+57%</td><td>vs +720% TAO inflow</td></tr>
+    </tbody>
+  </table></div>
+
+  <p style="font-size:13.5px;color:var(--muted)">Under the protocol’s default burn semantics, alpha is destroyed in place but still counted as issued. The pre-change configuration was therefore consuming SN1’s alpha issuance schedule while paying nobody <em>and</em> forfeiting 88% of the subnet’s TAO draw. Recycle semantics — un-minting, supply-neutral — behave differently; which toggle SN1 used before 24 July should be confirmed on chain. <span class="tag t-x">UNRESOLVED</span></p>
+
+  <div class="callout ok">
+    <h4>The team’s third rationale was correct, and the memo should say so</h4>
+    <p>Macrocosmos framed zero burn as increasing chain buys and deepening TAO reserves in support of alpha holders. Verified against the emission formula, <strong>that is mechanically true</strong>: TAO inflow to the pool rises ~8.2× while circulating alpha accrual rises ~1.6×, which improves the reserve ratio the pool price is derived from. This memo is sceptical of most claims in the file; this one survives.</p>
+    <p style="margin-bottom:0"><strong>Three caveats bound it.</strong> It is zero-sum against other subnets, not new value entering the network. It is imitable by any subnet owner in one decision, so the relative advantage decays as peers zero their own burn. And it routes ~8× more alpha to winner-takes-all recipients carrying USD-denominated compute bills — so the net effect on price is an <em>empirical</em> question about winner sell behaviour, not a mechanical one. The correct read of 24 July is a <strong>capability signal</strong>: Macrocosmos judged it now has enough genuine solver supply to convert burned emissions into real work. It is not, and was not claimed to be, a demand signal.</p>
+  </div>
+
+  <h3>Risk register</h3>
+
+  <div class="tbl"><table>
+    <caption>Ranked by expected impact on an SN1 alpha position</caption>
+    <thead><tr><th style="width:4%">#</th><th style="width:20%">Risk</th><th style="width:11%">Likelihood</th><th style="width:9%">Impact</th><th>Mechanism and leading indicator</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="k">Protocol parameter risk</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td>Emission regime rewritten twice in 14 months; Root Reborn proposes a third. Returns are dominated by Bittensor governance, not Apex execution. <em>Indicator:</em> Root Reborn code review and any on-chain vote scheduling.</td></tr>
+      <tr><td class="num">2</td><td class="k">Subsidy normalisation</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td><em>b</em>=0 is imitable in one decision. SN1’s ~8× gain erodes as peers replicate. <em>Indicator:</em> network-wide distribution of miner-burn settings, trending monthly.</td></tr>
+      <tr><td class="num">3</td><td class="k">No customer→alpha sink</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td>Loop B is not closed. Commercial success can occur with no alpha demand whatsoever. <em>Indicator:</em> fee denomination and disposition disclosure.</td></tr>
+      <tr><td class="num">4</td><td class="k">Enlarged WTA sell pressure</td><td><span class="chip c-warn">Med-High</span></td><td><span class="chip c-crit">Severe</span></td><td>~8× more alpha to concentrated, cost-bearing winners against undisclosed pool depth. <em>Indicator:</em> winner wallet hold-versus-sell behaviour post-24 July.</td></tr>
+      <tr><td class="num">5</td><td class="k">Liquidity &amp; slippage</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td>Pool-derived pricing; executable depth by trade size never disclosed. <em>Indicator:</em> simulated exit slippage at 1×, 5×, 20× average daily volume.</td></tr>
+      <tr><td class="num">6</td><td class="k">Insider concentration</td><td><span class="chip c-neu">Unknown</span></td><td><span class="chip c-crit">Severe</span></td><td>No signed wallet register; affiliated share unbounded. Unknowable likelihood is itself the finding. <em>Indicator:</em> publication of an affiliated-wallet register.</td></tr>
+      <tr><td class="num">7</td><td class="k">Evaluation integrity under velocity</td><td><span class="chip c-warn">Medium</span></td><td><span class="chip c-crit">Severe</span></td><td>Adversarial review is the least compressible launch stage and the most likely casualty of a 340× compression. <em>Indicator:</em> held-out-physics validation of the “superhuman” result; disputed-score rate.</td></tr>
+      <tr><td class="num">8</td><td class="k">Product-market fit</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-warn">High</span></td><td>Zero verified paying owners in four months of peak delivery. <em>Indicator:</em> whether the “guinea pig” trials are paid or free.</td></tr>
+      <tr><td class="num">9</td><td class="k">Validator dependence</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-warn">High</span></td><td>Scoring depends on private orchestration with no evidenced failover. <em>Indicator:</em> any independent operator reproducing a score.</td></tr>
+      <tr><td class="num">10</td><td class="k">Sandbox / weight-deserialisation security</td><td><span class="chip c-warn">Medium</span></td><td><span class="chip c-warn">High</span></td><td>Arbitrary code and model weights executed on validator infrastructure, never independently reviewed. <em>Indicator:</em> published audit or bug-bounty scope.</td></tr>
+      <tr><td class="num">11</td><td class="k">Governance / no binding rights</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-warn">High</span></td><td>Burn rate and emission allocation changed unilaterally, immediately, without notice. <em>Indicator:</em> a published authority matrix with notice periods.</td></tr>
+      <tr><td class="num">12</td><td class="k">Solver attrition</td><td><span class="chip c-warn">Med-High</span></td><td><span class="chip c-warn">Med</span></td><td>WTA with incumbent carry-over concentrates rewards; median entrant economics are poor. <em>Indicator:</em> cohort retention excluding repeat winners.</td></tr>
+      <tr><td class="num">13</td><td class="k">Key-person (Macrocosmos)</td><td><span class="chip c-warn">Medium</span></td><td><span class="chip c-warn">Med</span></td><td>Named individuals restart queues and resolve incidents. Ranked below protocol key-person risk deliberately. <em>Indicator:</em> incidents resolved without founder involvement.</td></tr>
+      <tr><td class="num">14</td><td class="k">Regulatory characterisation</td><td><span class="chip c-neu">Unknown</span></td><td><span class="chip c-warn">High</span></td><td>MiCA and equivalent obligations; no identified responsible entity or counsel assessment. <em>Indicator:</em> a named issuer or offeror entity.</td></tr>
+      <tr><td class="num">15</td><td class="k">Ossification incompatibility</td><td><span class="chip c-warn">Medium</span></td><td><span class="chip c-warn">Med</span></td><td>Curated competition supply conflicts with the headless-subnet roadmap. <em>Indicator:</em> agent-initiated competition creation shipping.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Strategic recommendations</h3>
+
+  <p><strong>For Macrocosmos, ranked by value per unit of effort.</strong> (1) Publish the submission-fee denomination and disposition today — it is one sentence and it is the highest-leverage disclosure available. (2) If the fee is not already an alpha sink, make it one; it converts Loop B from aspirational to operative at near-zero cost. (3) Structure the Exploit trials as a <em>paid</em> design-partner program even at nominal pricing, because willingness-to-pay is the only untested variable that matters. (4) Publish held-out-physics results for the hexathlon winner and settle the reward-hacking question before someone else raises it. (5) Ship agent-initiated competition creation — it validates the meta-subnet claim, resolves the ossification tension and opens the bull case in one release. (6) Publish a signed affiliated-wallet register. (7) Commission an independent sandbox and orchestrator review. (8) Institute one launch gate that cannot be compressed: adversarial red-team review of every new objective function.</p>
+
+  <p><strong>For the investment committee.</strong> Treat SN1 alpha as what the verified mechanics say it is — a leveraged, reflexive claim on Bittensor emission share with an attached engineering option, not a revenue-linked asset. Size any position against protocol-governance risk rather than subnet-execution risk. Require executable depth analysis before sizing. Set an explicit re-underwriting trigger on the September stage-gate and the Exploit disclosure, and treat the paid-versus-free structure of the trials as the single cleanest read on whether management believes its own commercial thesis.</p>
+
+  <h3>Fifteen must-answer questions</h3>
+
+  <ol class="qlist">
+    <li><b>Is the submission fee denominated in TAO or alpha, and is it burned, recycled, or paid to a Macrocosmos-controlled address?</b><span>The only question that can change the value-capture map on its own. <em>Source: on-chain trace of a single submission; one sentence of documentation.</em></span></li>
+    <li><b>What was SN1’s miner-burn setting immediately before 24 July, and was it burn or recycle semantics?</b><span>Confirms the ~88% inference and fixes the true supply impact. <em>Source: subnet hyperparameter history.</em></span></li>
+    <li><b>What is SN1’s realised emission share, monthly, for the twelve months to date?</b><span>Turns every ratio in section 03 from illustrative into actual. <em>Source: chain.</em></span></li>
+    <li><b>Post-24 July, what fraction of alpha paid to competition winners was sold within thirty days?</b><span>Settles whether the burn change was net accretive or dilutive. <em>Source: winner hotkey/coldkey flow analysis.</em></span></li>
+    <li><b>How many unaffiliated external organisations have paid for a competition, and how much, and did any return?</b><span>The PMF question. Aggregated and anonymised is acceptable; zero is an answer. <em>Source: invoices, independently attested.</em></span></li>
+    <li><b>Will the Exploit trials be paid or free?</b><span>The cleanest available signal of management’s own belief in willingness-to-pay. <em>Source: management, before launch.</em></span></li>
+    <li><b>What is the launch time for a novel domain with a new objective function and full adversarial review — not a re-parameterised existing harness?</b><span>Decomposes the 2-hour claim into the part that is templating and the part that is manufacturing. <em>Source: the September stage-gate demo.</em></span></li>
+    <li><b>Does the hexathlon “superhuman long jump” policy hold up under randomised physics parameters and held-out contact models?</b><span>Distinguishes a capability result from a benchmark exploit. <em>Source: re-run; already-existing artifacts.</em></span></li>
+    <li><b>Which affiliated wallets hold SN1 alpha, in what size, and under what sale restrictions?</b><span>Concentration is currently unbounded in both directions. <em>Source: signed register.</em></span></li>
+    <li><b>What is executable exit depth at 1×, 5× and 20× average daily volume, net of slippage?</b><span>Determines maximum responsible position size. <em>Source: pool simulation.</em></span></li>
+    <li><b>Which powers can Macrocosmos exercise unilaterally and immediately, and is any notice period or appeal contemplated?</b><span>Burn rate and emission reallocation both moved with same-day effect. <em>Source: published authority matrix.</em></span></li>
+    <li><b>Has any operator unaffiliated with Macrocosmos reproduced a competition score independently?</b><span>The binary test of validator decentralisation. <em>Source: reproduction challenge.</em></span></li>
+    <li><b>What is Macrocosmos’ SN1-segment cost base and runway, and how much of it is met by the 18% owner emission?</b><span>Distinguishes a funded operator from an emission-dependent one. <em>Source: segment accounts.</em></span></li>
+    <li><b>Under Root Reborn as drafted, what happens to SN1’s emission share and to validator sell pressure?</b><span>Management should have modelled this; if not, that is itself informative. <em>Source: management scenario analysis.</em></span></li>
+    <li><b>Is agent-initiated competition creation on the roadmap, and when?</b><span>Simultaneously the meta-subnet test, the ossification test and the bull-case trigger. <em>Source: management.</em></span></li>
+  </ol>
+
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <div class="sechead"><div class="secnum">07</div><h2>Method, evidence classes &amp; limitations</h2></div>
+  <div class="col">
+
+  <div class="tbl"><table>
+    <caption>Evidence classification used throughout</caption>
+    <thead><tr><th style="width:20%">Tag</th><th>Standard</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag t-v">VERIFIED</span></td><td>Independently confirmed for this memo against protocol documentation, the public repository, or official sources — not taken from the dossier.</td></tr>
+      <tr><td><span class="tag t-d">DOSSIER</span></td><td>Carried from the 24 August independent research report, including its Discord-derived evidence. Not independently reproduced here.</td></tr>
+      <tr><td><span class="tag t-p">SINGLE-SOURCE</span></td><td>Private or single-source material — the co-owner update of 28 August, the cited buyback figure. Directionally useful, not confirmable.</td></tr>
+      <tr><td><span class="tag t-i">INFERRED</span></td><td>Analyst inference from verified mechanics. The arithmetic is shown so the reader can check it.</td></tr>
+      <tr><td><span class="tag t-x">UNRESOLVED</span></td><td>Material to the thesis and not determinable from any source available. Each appears in the fifteen questions.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Limitations a committee should weigh</h3>
+
+  <ul>
+    <li><strong>No chain access.</strong> Every on-chain quantity in this memo — SN1’s emission share, pool depth, the prior burn setting, wallet concentration, winner sell behaviour — is modelled or inferred, never read. The subsidy-to-revenue ratio in section 03 is robust across assumptions; the absolute figures are not. All are answerable in an afternoon by someone with an indexer.</li>
+    <li><strong>Network egress was restricted.</strong> Taostats, the Bittensor documentation site and the Macrocosmos documentation site were unreachable from the research environment. Protocol mechanics were verified through accessible secondary sources and the public repository; primary-source confirmation of the emission formula should be obtained before the mechanism ledger is relied upon in a committee paper.</li>
+    <li><strong>A referenced section does not exist in the supplied document.</strong> The mandate cites “Section 22.23.4” for operational vulnerabilities. The supplied dossier’s Const commentary is appended without subsection numbering, and the operational findings actually sit in §22.8, §22.11 and §22.12. Those were used. If a fuller 22.23.4 exists, it was not in the file provided and conclusions here may be incomplete on that specific point.</li>
+    <li><strong>Two evidence streams are unverifiable by construction.</strong> The Discord export underlying much of the dossier’s operational record carries no completeness certificate, and the 28 August co-owner update is a single private source with an obvious interest in the claim it makes. Neither is discounted to zero; neither is load-bearing for any conclusion above.</li>
+    <li><strong>Const’s 2026 commentary is thin.</strong> Three public data points across a year — one substantive post, one defensive aside, one retweet. Section 02 draws inferences from tone and qualifier choice, which is legitimate for direction and insufficient for conviction.</li>
+  </ul>
+
+  <h3>Sources</h3>
+  <p style="font-size:13.5px">Emission mechanics and the <em>p(1−b)</em> share formula, the 41/41/18 split, burn-versus-recycle semantics and the December 2025 halving: <a href="https://www.bittensor.com/docs/concepts/emissions">Bittensor emissions documentation</a>, <a href="https://docs.learnbittensor.org/learn/emissions">Learn Bittensor emissions</a>, <a href="https://learnbittensor.org/concepts/tokenomics/miner-burn">miner burn</a>, <a href="https://docs.taostats.io/docs/alpha-tokens">Taostats alpha tokens</a>, <a href="https://docs.learnbittensor.org/concepts/halving">halving</a>. Repository and agent surface: <a href="https://github.com/macrocosm-os/apex">macrocosm-os/apex</a> — README, <code>AGENTS.md</code>, <code>SOLVERS.md</code>, <code>VALIDATORS.md</code>. Whitepaper and consensus design: <a href="https://www.bittensor.com/whitepaper">Bittensor whitepaper</a>, <a href="https://docs.learnbittensor.org/learn/anatomy-of-incentive-mechanism">incentive mechanism anatomy</a>. Root Reborn and conviction: <a href="https://www.coindesk.com/tech/2026/06/17/a-new-bittensor-proposal-would-turn-validators-into-something-like-fund-managers">CoinDesk, 17 June 2026</a>, <a href="https://www.tao.media/what-is-bittensors-root-reborn-proposal/">TAO Media</a>. Apex and Macrocosmos positioning: <a href="https://docs.macrocosmos.ai/subnets/subnet-1-apex">Macrocosmos developer guide</a>, <a href="https://oakresearch.io/en/analyses/fundamentals/macrocosmos-bittensor-decentralized-open-ai">OAK Research</a>. Dossier: <em>Independent Research Report — Apex, Bittensor Subnet 1</em>, 24 August 2026, with its Discord export and appended Const commentary. Private: co-owner update, 28 August 2026.</p>
+
+  <footer>
+    <p><strong>Research and due diligence only.</strong> This memorandum does not provide personalised investment advice, a buy, sell, hold, stake or allocation recommendation, a price forecast, an expected return, or any trading instruction. Digital-asset investments can result in substantial or total capital loss.</p>
+    <p>Every rating expresses evidence and disclosure quality, not expected performance. Where the record is absent, this memorandum records absence — absence of evidence is not evidence of misconduct, and several gaps identified here may be legitimately confidential. Prepared 31 August 2026 against an evidence cutoff of the same date.</p>
+  </footer>
+
+  </div>
+</section>
+
+</main>
+</div>
+</div>
