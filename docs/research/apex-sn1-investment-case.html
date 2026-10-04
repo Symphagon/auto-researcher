@@ -238,6 +238,8 @@ figcaption{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--mu
 .qlist span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
 .qlist span em{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:11.5px;color:var(--ink-2)}
 
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+
 footer{
   margin-top:70px;padding-top:24px;border-top:1.5px solid var(--rule-strong);
   font-size:12px;color:var(--muted);max-width:var(--measure);
@@ -249,11 +251,12 @@ footer p{margin-bottom:10px}
 
 <header class="masthead">
   <div class="eyebrow">Investment Committee Memorandum &nbsp;·&nbsp; Bittensor Subnet 1</div>
-  <h1>Apex is winning the <em>emission game</em>, not yet the customer game</h1>
-  <p class="standfirst">An independent business case and token-economic verification of Apex (SN1), operated by Macrocosmos — testing the 24 August dossier, the Const “meta-subnet” thesis, and the August 2026 robotics and burn-rate developments against the protocol mechanics that actually determine where value accrues.</p>
+  <h1>Apex built the <em>factory</em> before it found the buyer</h1>
+  <p class="standfirst">An independent business case and token-economic verification of Apex (SN1), operated by Macrocosmos — testing the 24 August dossier, the Const “meta-subnet” thesis, and the August 2026 robotics and burn-rate developments against the protocol mechanics that actually determine where value accrues. Revised in October against the public repository, four months of channel history and fresh on-chain snapshots, and extended with an assessment of Apex’s fit with Bittensor, its moat and its path to margin.</p>
   <div class="metastrip">
     <div><span>Prepared</span><b>31 August 2026</b></div>
-    <div><span>Evidence cutoff</span><b>31 August 2026</b></div>
+    <div><span>Revised</span><b>4 October 2026</b></div>
+    <div><span>Evidence cutoff</span><b>4 October 2026</b></div>
     <div><span>Asset</span><b>SN1 alpha (Apex)</b></div>
     <div><span>Operator</span><b>Macrocosmos</b></div>
     <div><span>Classification</span><b>Diligence — not investment advice</b></div>
@@ -269,7 +272,9 @@ footer p{margin-bottom:10px}
   <a href="#s4"><b>04</b>Utopia Matrix</a>
   <a href="#s5"><b>05</b>Tech &amp; Governance</a>
   <a href="#s6"><b>06</b>Tokenomics &amp; Risk</a>
-  <a href="#s7"><b>07</b>Method &amp; Sources</a>
+  <a href="#s7"><b>07</b>Five weeks on</a>
+  <a href="#s8"><b>08</b>Moat &amp; Bittensor fit</a>
+  <a href="#s9"><b>09</b>Method &amp; Sources</a>
 </nav>
 
 <main>
@@ -279,14 +284,26 @@ footer p{margin-bottom:10px}
   <div class="sechead"><div class="secnum">01</div><h2>Executive summary &amp; investment verdict</h2></div>
   <div class="col">
 
+  <div class="callout crit">
+    <h4>October revision — read this first</h4>
+    <p>Five weeks of new evidence change several conclusions below. The corrections are made in place, and section 07 lists them. In brief:</p>
+    <ul style="margin-bottom:0">
+      <li><strong>The emission gain reversed.</strong> SN1’s share spiked to ~1% in late July, then fell to 0.01–0.03% by late September. <span class="tag t-p">P</span></li>
+      <li><strong>The fee question is answered by code.</strong> Fees are TAO sent to a hard-coded operator address, with no burn or alpha swap at payment. <span class="tag t-v">V</span></li>
+      <li><strong>Validators do not score.</strong> They relay weights computed by Macrocosmos’s private orchestrator. <span class="tag t-v">V</span></li>
+      <li><strong>None of the eight questions posted on 31 August has been answered</strong> in-thread as of 2 October.</li>
+      <li><strong>New in section 08:</strong> why Apex does and does not fit Bittensor, its moat and margin against SN66, Affine, Ridges, AlphaEvolve-style agents and RL-environment vendors, and a sequenced development path.</li>
+    </ul>
+  </div>
+
   <p class="lede">Three things were independently verified for this memo that the 24 August dossier did not resolve, and each one moves the conclusion. Together they replace the dossier’s “value capture is unclear” with something sharper and less comfortable: <strong>value capture is now well understood, mechanically sound, and entirely disconnected from customers.</strong></p>
 
   <div class="callout">
     <h4>The three verified mechanics</h4>
     <ol style="margin-bottom:0">
       <li><strong>A subnet’s share of network TAO emissions is <em>share<sub>i</sub> = p<sub>i</sub>(1−b<sub>i</sub>) ⁄ Σ p<sub>j</sub>(1−b<sub>j</sub>)</em></strong>, where <em>p</em> is the subnet’s EMA alpha price and <em>b</em> is the owner-set miner-burn rate. <span class="tag t-v">VERIFIED</span> Nothing in that formula references usage, revenue, output quality, or customers.</li>
-      <li><strong>The 24 July “miner burn → 0% and prize pools up &gt;8×” was one change, not two.</strong> Removing an ~88% burn multiplies the <em>(1−b)</em> term by ~8.3×, which raises both SN1’s TAO draw and its solver payout by the same factor. <span class="tag t-i">INFERRED</span> The “&gt;8×” figure is the arithmetic signature of the burn removal.</li>
-      <li><strong>That change was mechanically pro-holder, and correctly described by the team.</strong> It multiplies TAO flowing into the pool reserve ~8× while increasing the rate at which alpha reaches circulation only ~1.6×. <span class="tag t-i">INFERRED</span> This is the rare marketing claim in the file that survives verification.</li>
+      <li><strong>The 24 July “miner burn → 0% and prize pools up &gt;8×” was one change, not two.</strong> Removing an ~88% burn multiplies the <em>(1−b)</em> term by ~8.3×, which raises both SN1’s TAO draw and its solver payout by the same factor. <span class="tag t-i">INFERRED</span> The “&gt;8×” figure is the arithmetic signature of the burn removal. <em>October:</em> the team had stated a 15% payout (~85% burn) on 22 June, and the observed share spike was ~11× — the mechanism checks out.</li>
+      <li><strong>That change was mechanically pro-holder, and correctly described by the team.</strong> It multiplies TAO flowing into the pool reserve ~8× while increasing the rate at which alpha reaches circulation only ~1.6×. <span class="tag t-i">INFERRED</span> This is the rare marketing claim in the file that survives verification. <em>October:</em> it survived for weeks, not quarters — see section 07.</li>
     </ol>
   </div>
 
@@ -299,24 +316,24 @@ footer p{margin-bottom:10px}
     <thead><tr><th style="width:11%">Case</th><th class="num" style="width:9%">Weight</th><th>Thesis and what has to be true</th><th style="width:22%">Invalidator</th></tr></thead>
     <tbody>
       <tr>
-        <td class="k">Bull</td><td class="num">30%</td>
+        <td class="k">Bull</td><td class="num">25%</td>
         <td><strong>Apex becomes the network’s mechanism factory.</strong> The 8-weeks-to-2-hours compression is not a sales-velocity story — it is <em>ossification preparation</em>. If Const’s headless-subnet roadmap lands, every subnet needs automated, credibly-neutral incentive-mechanism manufacturing, and Apex is the only team building the machine that does it. The customer is <em>other subnets and the protocol itself</em>, not enterprises. <strong>Management now articulates this thesis itself</strong> — the strategy message on scaffolds that raise the task-complexity ceiling, and a CLI front door (<code>/apex-goal</code>), is the mechanism by which Apex would come to include itself (§02). That moved this case from analyst speculation to stated intent with a delivery record behind it. Requires: agent-initiated competition <em>creation</em>, a fee sink denominated in alpha, and three or more unaffiliated paying owners.</td>
         <td>Competition creation stays a human, curated, Macrocosmos-only act through Q1 2027.</td>
       </tr>
       <tr>
-        <td class="k">Base</td><td class="num">48%</td>
+        <td class="k">Base</td><td class="num">45%</td>
         <td><strong>A well-run, high-velocity, emission-funded tournament platform.</strong> Real technical output, genuine open artifacts, no external revenue at scale. Alpha trades as Bittensor beta plus narrative, with an emission-share advantage defended by <em>b</em>=0 until peers replicate it. Activity remains healthy because the subsidy is healthy.</td>
         <td>Sustained, audited external revenue — or its absence — settles this either way.</td>
       </tr>
       <tr>
-        <td class="k">Bear</td><td class="num">22%</td>
+        <td class="k">Bear</td><td class="num">30%</td>
         <td><strong>Subsidy normalisation.</strong> Peer subnets zero their own burn, erasing the relative emission gain; the robotics narrative decays after the novelty cycle; ~8× larger winner-takes-all payouts to cost-bearing sellers meet thin pool liquidity; solver attrition concentrates further; EMA price falls, which under the verified formula <em>mechanically reduces emissions</em>, which reduces prizes, which reduces solvers. The reflexive loop runs in reverse.</td>
         <td>A genuine alpha-denominated fee sink, or validator reinvestment demand under Root Reborn.</td>
       </tr>
     </tbody>
   </table></div>
 
-  <p style="font-size:13.5px;color:var(--muted)">Weights revised from 20/55/25 after the co-owner strategy message was added to the file. The reweighting is an <em>execution</em> judgement, not a value-capture one: the new material supplies real evidence for the first of the bull case’s three preconditions (agent-initiated competition creation) and none whatever for the other two (an alpha-denominated fee sink; unaffiliated paying owners). <span class="tag t-p">SINGLE-SOURCE</span></p>
+  <p style="font-size:13.5px;color:var(--muted)"><strong>October:</strong> weights moved from 30/48/22 to 25/45/30. The bear case’s central mechanism — the emission gain eroding and the reflexive loop running in reverse — has been observed. The bull case’s first precondition, agent-initiated competition creation, is still unshipped after fourteen weeks. <strong>August:</strong> weights revised from 20/55/25 after the co-owner strategy message was added to the file. The reweighting is an <em>execution</em> judgement, not a value-capture one: the new material supplies real evidence for the first of the bull case’s three preconditions (agent-initiated competition creation) and none whatever for the other two (an alpha-denominated fee sink; unaffiliated paying owners). <span class="tag t-p">SINGLE-SOURCE</span></p>
 
   <h3>Ratings</h3>
 
@@ -324,20 +341,20 @@ footer p{margin-bottom:10px}
     <div class="vgrid">
       <div class="vcell">
         <span>Investor readiness</span>
-        <div class="vscore">3.5<small> / 10</small></div>
-        <div class="meter low"><i style="width:35%"></i></div>
-        <p>Mechanism now understood; disclosure still absent. Rights, insider wallets, fee disposition, executable liquidity and revenue remain undisclosed.</p>
+        <div class="vscore">3.0<small> / 10</small></div>
+        <div class="meter low"><i style="width:30%"></i></div>
+        <p>Down from 3.5. Code answered the fee question, and the owner’s 11.7% perpetual lock is a real positive. But the emission share collapsed, validators were found to relay rather than score, and posted questions went unanswered.</p>
       </div>
       <div class="vcell">
         <span>Subnet readiness</span>
-        <div class="vscore">6.1<small> / 10</small></div>
-        <div class="meter mid"><i style="width:61%"></i></div>
-        <p>Raised from the dossier’s 5.8. Verified competition velocity, a rational burn decision and delivered robotics work are real; demand evidence is unchanged.</p>
+        <div class="vscore">5.9<small> / 10</small></div>
+        <div class="meter mid"><i style="width:59%"></i></div>
+        <p>Down from 6.1. Box Scramble and the energy results are genuine progress. Scoring is centralised in code, mid-round updates flipped crowns twice, and only three hotkeys were earning on 23 September.</p>
       </div>
       <div class="vcell">
         <span>Utopia alignment</span>
-        <div class="vscore">4.7<small> / 10</small></div>
-        <div class="meter mid"><i style="width:47%"></i></div>
+        <div class="vscore">4.6<small> / 10</small></div>
+        <div class="meter mid"><i style="width:46%"></i></div>
         <p>Strong on criteria the team controls (edge incentives, open-source velocity). Weak on every criterion the market must supply.</p>
       </div>
     </div>
@@ -349,13 +366,14 @@ footer p{margin-bottom:10px}
 
   <h3>Headline risk / reward</h3>
 
-  <p>The honest formulation for an investment committee is that <strong>the bull case for the token and the bull case for the business are not the same case</strong>, and over the next two to three quarters the token case is the stronger of the two. Emission share is improving for verified mechanical reasons. Commercial traction is not improving on any evidence available. An allocator who buys the fundamental story is not buying the thing that is currently working.</p>
+  <p>The honest formulation for an investment committee is that <strong>the bull case for the token and the bull case for the business are not the same case</strong>, and in August the token case looked the stronger of the two, because emission share was improving for verified mechanical reasons. <strong>By October that advantage had reversed:</strong> share fell from ~1% to 0.01–0.03%. Commercial traction has not yet visibly improved either. Neither engine is currently carrying the asset. The consequence, developed in sections 07 and 08, is counter-intuitive: at today’s share, modest external revenue routed to alpha would matter more to the pool than the protocol does.</p>
 
   <p>Reward is asymmetric only in the bull branch, and that branch depends on a customer Apex has not yet named: the protocol itself. Risk is concentrated in four places, in descending order of how much they should worry a committee: <strong>(i) protocol parameter risk</strong> — the emission regime changed twice in fourteen months and Root Reborn proposes a third change, so an SN1 holder’s return is more sensitive to Bittensor governance than to Apex’s product; <strong>(ii) subsidy normalisation</strong> — <em>b</em>=0 is a lever every competitor holds; <strong>(iii) liquidity</strong> — pool-derived pricing with undisclosed executable depth against ~8× larger winner payouts; <strong>(iv) disclosure</strong> — insider wallets, fee disposition and revenue remain unpublished, so concentration cannot be bounded.</p>
 
   <div class="callout crit">
-    <h4>The single cheapest diligence item in this file</h4>
-    <p style="margin-bottom:0"><strong>Is the Apex submission fee denominated in TAO or in alpha, and is it burned, recycled, or paid to a Macrocosmos-controlled address?</strong> Public solver documentation states only that the wallet “must hold enough funds to cover the submission fee” and does not specify the disposition. <span class="tag t-x">UNRESOLVED</span> If the fee is TAO paid to a company address, Apex has <em>zero</em> customer-linked alpha demand. If it is alpha that is burned or recycled, it is the only genuine usage-to-token sink in the entire design. This is one on-chain query. It should be answered before any allocation decision, and it materially changes the value-capture map in section 06.</p>
+    <h4>The single cheapest diligence item in this file — now answered by code</h4>
+    <p><strong>October:</strong> the CLI pays the fee as a plain TAO transfer to an address the API supplies. The production recipient is hard-coded in public settings: <code>5EtauUg5ZyHYuRN8MP1hBSejvFjXsKoCKcDr3FJrdy8dZepK</code> (“coldkey”, 28 April – 3 September), then <code>5E4bbuhJfvritg1z9Ysi2Ne5Ccg6qFgqeng92JXExCTE4voE</code> (“hotkey”, from v4.4.0). <span class="tag t-v">VERIFIED — CODE</span> Nothing is burned or converted to alpha at payment, so the usage-to-alpha sink does not exist in code. What remains is to trace what happens to TAO at those two addresses, and to ask why the recipient moved to a hotkey.</p>
+    <p style="margin-bottom:0"><em>Original August text:</em> <strong>Is the Apex submission fee denominated in TAO or in alpha, and is it burned, recycled, or paid to a Macrocosmos-controlled address?</strong> Public solver documentation states only that the wallet “must hold enough funds to cover the submission fee” and does not specify the disposition. <span class="tag t-x">UNRESOLVED</span> If the fee is TAO paid to a company address, Apex has <em>zero</em> customer-linked alpha demand. If it is alpha that is burned or recycled, it is the only genuine usage-to-token sink in the entire design. This is one on-chain query. It should be answered before any allocation decision, and it materially changes the value-capture map in section 06.</p>
   </div>
 
   </div>
@@ -403,14 +421,14 @@ footer p{margin-bottom:10px}
     <thead><tr><th style="width:20%">Source</th><th style="width:18%">Altitude</th><th>What it supplies</th></tr></thead>
     <tbody>
       <tr><td class="k">Const, 25 Mar</td><td>The abstract claim</td><td>Apex as a mechanism for mechanisms — plus an explicitly open question about whether it can include itself. <span class="tag t-d">D</span></td></tr>
-      <tr><td class="k">Co-owner, strategy</td><td>The mechanism</td><td><em>How</em> self-inclusion would happen: scaffolds that raise the scale and complexity of tasks Apex can solve, plus a simple CLI front door (<code>/apex-goal</code>) to lower onboarding cost for other teams. <span class="tag t-p">P</span></td></tr>
+      <tr><td class="k">Co-owner, 29 Jun</td><td>The mechanism</td><td><em>How</em> self-inclusion would happen: scaffolds that raise the scale and complexity of tasks Apex can solve, plus a simple CLI front door (<code>/apex-goal</code>) to lower onboarding cost for other teams. <span class="tag t-p">P</span></td></tr>
       <tr><td class="k">Co-owner, 28 Aug</td><td>The proof</td><td>The cost curve moving: eight weeks to two hours, with a stage-gate to push it lower. <span class="tag t-p">P</span></td></tr>
     </tbody>
   </table></div>
 
   <p><strong>Eight-weeks-to-two-hours is the marginal cost of producing a mechanism.</strong> That is the correct way to read the number, and it is why the three statements cohere. Drive that cost far enough toward zero and mechanism production stops being something a team schedules and becomes something an agent invokes. Only at that point does “meta-subnet” stop being a metaphor.</p>
 
-  <p>The strategy message is doing something more specific than onboarding talk, and it is the piece that was missing from the March-to-August record. “Using these scaffolds to improve the scale / complexity of system / task we can solve” is the self-inclusion mechanism stated plainly: raise the complexity ceiling far enough and one of the tasks Apex can solve is <em>designing a competition</em>. That is Const’s question answered in the affirmative — and it is aimed precisely at the gap this memo identifies in the row above.</p>
+  <p>The strategy message is doing something more specific than onboarding talk, and — dated 29 June, as the channel export now shows — it sat between the March post and the August status update. “Using these scaffolds to improve the scale / complexity of system / task we can solve” is the self-inclusion mechanism stated plainly: raise the complexity ceiling far enough and one of the tasks Apex can solve is <em>designing a competition</em>. That is Const’s question answered in the affirmative — and it is aimed precisely at the gap this memo identifies in the row above.</p>
 
   <div class="callout">
     <h4>A note on how the March post is being read</h4>
@@ -447,6 +465,7 @@ footer p{margin-bottom:10px}
   <div class="callout warn">
     <h4>Implication for the risk register</h4>
     <p style="margin-bottom:0">Over the last fourteen months, changes in Bittensor’s emission regime have had a larger and faster effect on SN1 alpha’s cash-flow profile than anything Apex shipped. An allocation to SN1 alpha is, in significant part, <strong>an unhedged position in Bittensor governance</strong> — and specifically in the judgment of one person whose recent public attention is directed at Affine, Teutonic (SN3) and protocol design rather than at SN1. Committees that price this as a subnet-execution bet are pricing the wrong variable.</p>
+    <p style="margin-top:12px;margin-bottom:0"><strong>October — the operator agrees.</strong> Asked on 24 August whether holding alpha would confer value, the co-owner replied on 28 August that “the changes to Bittensor over the last 2/3 months have been very thick and fast, so we are hesitant to build features that might immediately become obsolete.” <span class="tag t-d">CHANNEL</span> Protocol churn is not only a risk to holders; it is actively delaying the holder-value features the bull case needs.</p>
   </div>
 
   <p>Root Reborn deserves a specific read for SN1 because it cuts both ways. It would create the first structural, non-speculative demand channel in the design: validators reinvesting yield into chosen subnet baskets instead of mechanically selling alpha each block. SN1’s high staking yield and now-zero burn make it a plausible allocation target, and reduced mechanical sell pressure is directly helpful against the enlarged winner payouts described in section 06. But it converts emission allocation into a discretionary relationship market — validator favouritism is the named risk in the public debate — and it <em>amplifies</em> the reflexivity this memo identifies as the core structural flaw. Under Root Reborn, being <em>believed to be</em> a good subnet matters even more, and <em>being used by customers</em> matters no more than it does today.</p>
@@ -460,6 +479,8 @@ footer p{margin-bottom:10px}
   <div class="col">
 
   <h3>Sizing the subsidy against the revenue</h3>
+
+  <div class="callout warn"><h4>October — this subsection’s conclusion has flipped</h4><p style="margin-bottom:0">The table below assumed a 1–3% emission share and stated its conclusion held “at any plausible emission share above 0.05%.” SN1 then fell to 0.01–0.03%. At that share the protocol adds only ~11–33 τ a month to the pool, so revenue-scale flows become first-order. The revised two-regime table is in section 07. The August analysis is kept below as the record.</p></div>
 
   <p>The most useful thing a committee can be given here is an order-of-magnitude ratio rather than another list of missing disclosures. Post-halving — the first halving occurred in December 2025 — network issuance is <strong>0.5 TAO per block, roughly 3,600 TAO per day</strong>. <span class="tag t-v">VERIFIED</span> The only revenue-linked figure locatable in public Macrocosmos-adjacent commentary is a buyback of <strong>~40–50 TAO per month</strong>. <span class="tag t-p">SINGLE-SOURCE</span> Entity attribution for that figure is unverified and it may not refer to SN1 at all; it is used here only as a generous ceiling.</p>
 
@@ -485,20 +506,22 @@ footer p{margin-bottom:10px}
     <thead><tr><th style="width:20%">Track</th><th style="width:12%">Period</th><th style="width:15%">Demand source</th><th>Commercial read</th></tr></thead>
     <tbody>
       <tr><td class="k">RL Tron</td><td>6 May</td><td><span class="chip c-neu">Internal</span></td><td>Game-RL benchmark. Scoring and timeout revisions on 14 and 27 May indicate mechanism design in flight after launch. No downstream consumer.</td></tr>
-      <tr><td class="k">Aurelius (steering)</td><td>22 Jun – 31 Jul</td><td><span class="chip c-warn">Partner</span></td><td>The only track with a named external counterparty. Alignment/steering work. <strong>No evidence of payment, contract or deployed artifact.</strong> Partnership ≠ revenue; the distinction is load-bearing and the dossier does not make it.</td></tr>
+      <tr><td class="k">Aurelius (steering)</td><td>22 Jun – 31 Jul</td><td><span class="chip c-warn">Partner</span></td><td>The only track with a named external counterparty. Alignment/steering work. <strong>October correction:</strong> the team stated on 29 June that “the Aurelius team paid a fee that will be bought back into Apex.” That makes it one <em>claimed</em> paying owner. On-chain proof was requested on 24 August and was outstanding at 2 October. No deployed artifact is evidenced.</td></tr>
       <tr><td class="k">Text clustering</td><td>22 Jul</td><td><span class="chip c-neu">Intra-group</span></td><td>Supports Macrocosmos’ own SN13 Data Universe. CPU-only, fresh-data design is good mechanism practice. Economically this is <em>intra-group transfer</em>, not external demand.</td></tr>
       <tr><td class="k">Humanoid parkour</td><td>13 Aug</td><td><span class="chip c-neu">Internal</span></td><td>MuJoCo control; run, jump, climb, balance. Baseline beaten quickly; diverse policies emerged. Genuine capability demonstration. Emission-configuration incident at launch.</td></tr>
       <tr><td class="k">Multi-event series</td><td>19 Aug</td><td><span class="chip c-neu">Internal</span></td><td>Same MuJoCo harness, re-parameterised. Emission shares reallocated. Explicitly framed by the team as a velocity proof.</td></tr>
       <tr><td class="k">Robotics hexathlon</td><td>Late Aug</td><td><span class="chip c-neu">Internal</span></td><td>Six events, ~50 submissions, reported “superhuman long jump.” See the caveat below — this claim is the most testable in the August narrative and it cuts both ways.</td></tr>
-      <tr><td class="k">Energy arbitrage</td><td>26 Aug</td><td><span class="chip c-neu">Internal</span></td><td><strong>The most commercially legible track in the set.</strong> Battery/energy dispatch optimisation has real buyers with real P&amp;L and an obvious willingness to pay. It is also the strongest evidence for cross-domain launch velocity, since it shares no substrate with the MuJoCo work. A retrospective was promised; it should be demanded.</td></tr>
+      <tr><td class="k">Box Scramble</td><td>14 Sep</td><td><span class="chip c-neu">Internal</span></td><td>First whole-body manipulation task: 22 joints and 199 boxes redrawn each round from a hidden seed. Strong anti-overfitting design. First place was taken by an automated job minutes after activation, because the repository had been public for weeks.</td></tr>
+      <tr><td class="k">Energy arbitrage</td><td>26 Aug</td><td><span class="chip c-neu">Internal</span></td><td><strong>The most commercially legible track in the set.</strong> Battery/energy dispatch optimisation has real buyers with real P&amp;L and an obvious willingness to pay. It is also the strongest evidence for cross-domain launch velocity, since it shares no substrate with the MuJoCo work. A retrospective was promised; it should be demanded. <strong>October:</strong> results posted — ~9× the profit of a reference strategy, zero line overloads, 121 rounds, 8,330 submissions <span class="tag t-p">P</span> — but the scoring cap was hit on 84–99% of problems on the three largest grids, so the benchmark saturated before it stopped discriminating. No written account of the winning approach.</td></tr>
     </tbody>
   </table></div>
 
-  <p><strong>Read across the table and one fact dominates: in four months of intensive delivery, the count of verified externally-paying competition owners is zero.</strong> Six of seven tracks are internally or intra-group sourced. The seventh has a partner but no evidenced payment. This is the same conclusion the 24 August dossier reached, and four additional weeks of exceptional shipping velocity did not change it — which is itself the finding. Velocity and demand are independent variables here, and only one of them is being optimised.</p>
+  <p><strong>Read across the table and one fact dominates: in five months of intensive delivery, the count of <em>verified</em> externally-paying competition owners is zero, and the count of <em>claimed</em> ones is one.</strong> Seven of eight tracks are internally or intra-group sourced. The eighth has a partner whose payment is asserted but not yet shown on chain. This is the same conclusion the 24 August dossier reached, and four additional weeks of exceptional shipping velocity did not change it — which is itself the finding. Velocity and demand are independent variables here, and only one of them is being optimised.</p>
 
   <div class="callout warn">
     <h4>On “superhuman long jump”</h4>
     <p>Emergent superhuman performance in a physics simulator is, at least as often, a <strong>reward-hacking signature rather than a capability signature</strong>. Contact-dynamics and integrator exploits are the canonical failure mode of MuJoCo-based control benchmarks, and “the policy discovered something no human would do” describes both outcomes identically from the leaderboard’s point of view.</p>
+    <p><strong>October, in fairness:</strong> the Olympics already draw friction and wind per attempt without showing them to the policy, the jump scoring caps were removed on 18 September, and hurdles have been randomised since v0.7.1. That is real domain randomisation, and it makes the long-jump result more credible than this callout first implied. Contact-model and integrator exploits remain untested.</p>
     <p style="margin-bottom:0">This is cheap to resolve and highly diagnostic. Ask for the winning policy’s score under <strong>randomised physics parameters and held-out contact models</strong>. If it holds, Apex has a real capability result and a partial answer to the validation-isomorphism criticism in section 04. If it collapses, the headline result is a benchmark exploit — and the same competition-design compression that produced it in two hours is the reason it was not caught.</p>
   </div>
 
@@ -522,8 +545,8 @@ footer p{margin-bottom:10px}
 
   <div class="callout warn">
     <h4>The tenses are the finding</h4>
-    <p>Set the two co-owner messages side by side and the grammar separates cleanly. The status message is emphatically past — <em>“we have shrunk,” “we have done a lot of great work.”</em> The strategy message is conditional and forward — <em>“we are thinking through how we can,” “hopefully.”</em></p>
-    <p style="margin-bottom:0">The supply side is shipped; the demand side is still being designed. That is this memo’s central asymmetry appearing inside one person’s messages, which is about as direct as evidence gets. It is reinforced by the delivery record: <code>/apex-goal</code> was already logged as a prioritised commitment on 27 July <span class="tag t-d">D</span> and is still described prospectively a month later. <span class="tag t-p">P</span> That is not a failure — a month is nothing for a self-service entry point — but it is the difference between a capability the team has demonstrated and one it has announced.</p>
+    <p>Set the two co-owner messages side by side — the strategy message of 29 June and the status update of 28 August — and the grammar separates cleanly. The status message is emphatically past — <em>“we have shrunk,” “we have done a lot of great work.”</em> The strategy message is conditional and forward — <em>“we are thinking through how we can,” “hopefully.”</em></p>
+    <p style="margin-bottom:0">The supply side is shipped; the demand side is still being designed. That is this memo’s central asymmetry appearing inside one person’s messages, which is about as direct as evidence gets. It is reinforced by the delivery record. <code>/apex-goal</code> was named on 29 June, reaffirmed as “our priority on apex” on 27 July, and was still unreleased on 4 October — fourteen weeks. <span class="tag t-d">CHANNEL</span> The Builder is a contact form. That is the difference between a capability the team has demonstrated and one it has announced.</p>
   </div>
 
   <p>The strategic point survives the scepticism. Compressing launch cost attacks the supply side, and the binding constraint across every piece of evidence in this file is <em>demand</em>. But cheap supply changes what is affordable to try: it makes a genuine design-partner program nearly free to run, and the “guinea pig” trials are the right vehicle. <strong>The trials should therefore be structured as a paid design-partner program from day one</strong> — even at a token price — because the one thing Apex has never tested is whether anybody outside the ecosystem will pay anything at all. Running them free reproduces the existing evidence gap at higher velocity.</p>
@@ -573,8 +596,8 @@ footer p{margin-bottom:10px}
       </tr>
       <tr>
         <td class="num">6</td><td class="k">Rapid open-source iteration &amp; transparency</td>
-        <td><div class="bar"><u><i style="width:70%;background:var(--affirm)"></i></u><b>7.0</b></div></td>
-        <td><strong>Velocity is excellent</strong> — ~3,000 commits, v4.3.6 at cutoff, public CLI, validator package, competition repositories, and agent-readable documentation that materially exceeds ecosystem norms. <strong>Transparency is partial:</strong> orchestration, hidden test sets, dashboards, queue management and payment paths are not public. Release churn and documentation/reveal mismatches recur. High marks for what is open; the closed surface is precisely the surface that matters for integrity.</td>
+        <td><div class="bar"><u><i style="width:60%;background:var(--caution)"></i></u><b>6.0</b></div></td>
+        <td><strong>October, down from 7.0:</strong> the public repository turns out to be a CI-built release mirror of private development, and the orchestrator — scoring, burn, fees, weights — is closed. <strong>Velocity is excellent</strong> — ~3,000 commits, v4.3.6 at cutoff, public CLI, validator package, competition repositories, and agent-readable documentation that materially exceeds ecosystem norms. <strong>Transparency is partial:</strong> orchestration, hidden test sets, dashboards, queue management and payment paths are not public. Release churn and documentation/reveal mismatches recur. High marks for what is open; the closed surface is precisely the surface that matters for integrity.</td>
       </tr>
       <tr>
         <td class="num">7</td><td class="k">Net value creation for TAO &amp; alpha holders</td>
@@ -585,8 +608,8 @@ footer p{margin-bottom:10px}
   </table></div>
 
   <div class="callout">
-    <h4>Composite: 4.7 / 10</h4>
-    <p style="margin-bottom:0">Mean of the seven criteria, unweighted. Weighted toward the value-accrual criteria that Const’s blueprint actually treats as decisive — 3, 4 and 7 — the composite falls to <strong>2.7</strong>. Weighted toward the execution criteria — 1, 2 and 6 — it rises to <strong>7.0</strong>. That 4.3-point spread <em>is</em> the investment case: an unusually well-run engineering organisation attached to a value-capture design that has not been built yet.</p>
+    <h4>Composite: 4.6 / 10</h4>
+    <p style="margin-bottom:0">Mean of the seven criteria, unweighted. Weighted toward the value-accrual criteria that Const’s blueprint actually treats as decisive — 3, 4 and 7 — the composite falls to <strong>2.7</strong>. Weighted toward the execution criteria — 1, 2 and 6 — it rises to <strong>6.7</strong> (7.0 before the October transparency revision). That 4-point spread <em>is</em> the investment case: an unusually well-run engineering organisation attached to a value-capture design that has not been built yet.</p>
   </div>
 
   </div>
@@ -600,6 +623,8 @@ footer p{margin-bottom:10px}
   <h3>Repository and agent surface</h3>
 
   <p>The public monorepo separates CLI, validator and shared competition components with a plugin-like competition model, typed Python, strict linting intent and a lockfile. <span class="tag t-d">DOSSIER</span> Independent inspection confirms the solver and agent surfaces described above, a coherent <code>submit → sandbox → score → leaderboard → reward</code> pipeline, and documentation written for machine consumption. <span class="tag t-v">VERIFIED</span> On architecture and developer experience this is above the ecosystem median and the dossier’s scores of 4 and 3 are fair.</p>
+
+  <p><strong>October — cloned and read at v4.4.12.</strong> Two findings change this section. First, <strong>the validator does not evaluate anything.</strong> Its weight loop fetches <code>/validator/global_miner_scores</code> from the Macrocosmos orchestrator and writes those weights to chain; if the orchestrator is unreachable, it copies stake-weighted weights already on chain. The package contains no sandbox or scoring code, although <code>README.md</code> and <code>VALIDATORS.md</code> say validators run submissions in sandboxes. Second, <strong>the public repository is a release mirror</strong> of a private codebase. <span class="tag t-v">VERIFIED — CODE</span> Validator independence is therefore not unproven; it is absent by design.</p>
 
   <p>What is <em>not</em> public is the part that determines whether scores can be trusted: orchestration, evaluation queue management, artifact storage, hidden test data, and per-competition scoring configuration. Validator documentation describes isolated sandboxes and identical-terms evaluation but specifies neither hardware requirements, weight-setting behaviour, hidden-test handling, nor any dependency boundary on Macrocosmos-hosted services. <span class="tag t-v">VERIFIED — by absence</span> An independent operator reading the public documentation could not currently determine what they would need to run in order to reproduce a score without Macrocosmos.</p>
 
@@ -615,7 +640,9 @@ footer p{margin-bottom:10px}
     <caption>Control surfaces and who holds them</caption>
     <thead><tr><th style="width:30%">Surface</th><th style="width:16%">Holder</th><th>Consequence for a token holder</th></tr></thead>
     <tbody>
-      <tr><td class="k">Miner burn rate <em>b</em></td><td><span class="chip c-crit">Owner</span></td><td>Directly sets the subnet’s emission draw via the <em>(1−b)</em> term <em>and</em> the split between destroyed and circulating alpha. Changed unilaterally on 24 July with immediate effect. <strong>The single most consequential unilateral power in the design.</strong></td></tr>
+      <tr><td class="k">Miner burn rate <em>b</em></td><td><span class="chip c-crit">Owner</span></td><td>Directly sets the subnet’s emission draw via the <em>(1−b)</em> term <em>and</em> the split between destroyed and circulating alpha. Changed unilaterally on 24 July with immediate effect. <strong>The single most consequential unilateral power in the design.</strong> October: in code it is per competition — a base burn rate (default 90%), a staleness-driven burn factor and the allocation weights — all set on the server.</td></tr>
+      <tr><td class="k">Fee recipient address</td><td><span class="chip c-crit">Owner</span></td><td>Moved from a coldkey to a hotkey in v4.4.0 on 3 September, without announcement in the channel.</td></tr>
+      <tr><td class="k">Weight vector</td><td><span class="chip c-crit">Owner</span></td><td>Computed by the private orchestrator and relayed unchanged by every validator running the public code.</td></tr>
       <tr><td class="k">Emission allocation between competitions</td><td><span class="chip c-crit">Owner</span></td><td>Determines which solvers earn. Reallocated on 19 August. No notice period, no appeal.</td></tr>
       <tr><td class="k">Competition sourcing &amp; funding</td><td><span class="chip c-crit">Owner</span></td><td>Sole supply channel. Ossification-incompatible. Not permissionless.</td></tr>
       <tr><td class="k">Hidden test sets &amp; reveal timing</td><td><span class="chip c-crit">Owner</span></td><td>Integrity rests on the operator’s good faith. Live inconsistencies at cutoff.</td></tr>
@@ -674,10 +701,10 @@ footer p{margin-bottom:10px}
         <text x="8" y="182" class="svg-note">LOOP B — NOT OPERATIVE: customer-funded demand</text>
 
         <rect x="8" y="194" width="118" height="44" rx="3" class="svg-node"/>
-        <text x="20" y="214" class="svg-lbl">Problem owner</text><text x="20" y="228" class="svg-sub">0 VERIFIED PAYING</text>
+        <text x="20" y="214" class="svg-lbl">Problem owner</text><text x="20" y="228" class="svg-sub">1 CLAIMED, 0 VERIFIED</text>
 
         <rect x="158" y="194" width="118" height="44" rx="3" class="svg-node"/>
-        <text x="170" y="214" class="svg-lbl">Fee paid</text><text x="170" y="228" class="svg-sub">TAO OR ALPHA?</text>
+        <text x="170" y="214" class="svg-lbl">Fee paid</text><text x="170" y="228" class="svg-sub">TAO → OPERATOR</text>
 
         <rect x="308" y="194" width="118" height="44" rx="3" class="svg-node-dead"/>
         <text x="320" y="214" class="svg-lbl">Alpha sink</text><text x="320" y="228" class="svg-sub">NOT EVIDENCED</text>
@@ -688,11 +715,11 @@ footer p{margin-bottom:10px}
         <path d="M126,216 H154" class="svg-arrow-weak" marker-end="url(#ahw)"/>
         <path d="M276,216 H304" class="svg-arrow-weak" marker-end="url(#ahw)"/>
         <path d="M426,216 H454" class="svg-arrow-weak" marker-end="url(#ahw)"/>
-        <text x="150" y="264" class="svg-note">BREAK POINT — fee denomination and disposition undisclosed</text>
+        <text x="150" y="264" class="svg-note">BREAK POINT — fee is TAO to an operator address; no alpha sink in code</text>
         <path d="M215,254 V240" class="svg-arrow-weak" marker-end="url(#ahw)"/>
       </svg>
     </div>
-    <figcaption>Loop A is closed, verified and currently running. Loop B is the one every marketing description implies and no evidence supports. The break sits at a single undisclosed fact — whether the submission fee is denominated in alpha and destroyed, or in TAO and banked.</figcaption>
+    <figcaption>Loop A is closed, verified and currently running. Loop B is the one every marketing description implies and no evidence supports. The break sits at the fee: October code review shows it is TAO transferred to an operator address, with no burn or alpha conversion at payment.</figcaption>
   </figure>
 
   <p><strong>Direct answer to the mandate’s first question.</strong> Increased customer usage does <em>not</em> currently drive non-speculative demand or a fee sink for SN1 alpha. Value capture is <strong>entirely indirect</strong>, operating through two channels only: (i) the protocol’s price-weighted emission allocation, which responds to the alpha price and the owner’s burn setting rather than to any usage variable; and (ii) pool staking mechanics, where buying alpha requires TAO and incurs slippage. Technical competition improves outputs, and improved outputs may improve the narrative, and an improved narrative may attract staking inflow that raises the EMA price that raises the emission share. That chain is real but it is <em>reflexive and belief-mediated at every link</em>. There is no step in it at which a customer’s payment mechanically creates alpha demand.</p>
@@ -721,6 +748,11 @@ footer p{margin-bottom:10px}
     <p style="margin-bottom:0"><strong>Three caveats bound it.</strong> It is zero-sum against other subnets, not new value entering the network. It is imitable by any subnet owner in one decision, so the relative advantage decays as peers zero their own burn. And it routes ~8× more alpha to winner-takes-all recipients carrying USD-denominated compute bills — so the net effect on price is an <em>empirical</em> question about winner sell behaviour, not a mechanical one. The correct read of 24 July is a <strong>capability signal</strong>: Macrocosmos judged it now has enough genuine solver supply to convert burned emissions into real work. It is not, and was not claimed to be, a demand signal.</p>
   </div>
 
+  <div class="callout crit">
+    <h4>October postscript — what happened next</h4>
+    <p style="margin-bottom:0">The share spiked from ~0.09% to near 1% in late July, which validates the ledger above. By late September it was 0.01–0.03%. <span class="tag t-p">P</span> The code explains how. Burn is set per competition on the server, with a base rate (default 90%) and a staleness factor. On 14 September only 50% of miner emission was allocated to active competitions. And “0% miner burn” was one setting inside that machinery, not a protocol state. Effective burn rose again, and the <em>(1−b)</em> term did the rest. Combined with the price decline, the reflexive loop described in the bear case ran in reverse within about eight weeks.</p>
+  </div>
+
   <h3>Risk register</h3>
 
   <div class="tbl"><table>
@@ -728,14 +760,14 @@ footer p{margin-bottom:10px}
     <thead><tr><th style="width:4%">#</th><th style="width:20%">Risk</th><th style="width:11%">Likelihood</th><th style="width:9%">Impact</th><th>Mechanism and leading indicator</th></tr></thead>
     <tbody>
       <tr><td class="num">1</td><td class="k">Protocol parameter risk</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td>Emission regime rewritten twice in 14 months; Root Reborn proposes a third. Returns are dominated by Bittensor governance, not Apex execution. <em>Indicator:</em> Root Reborn code review and any on-chain vote scheduling.</td></tr>
-      <tr><td class="num">2</td><td class="k">Subsidy normalisation</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td><em>b</em>=0 is imitable in one decision. SN1’s ~8× gain erodes as peers replicate. <em>Indicator:</em> network-wide distribution of miner-burn settings, trending monthly.</td></tr>
+      <tr><td class="num">2</td><td class="k">Subsidy normalisation</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td><em>b</em>=0 is imitable in one decision. SN1’s ~8× gain erodes as peers replicate. <strong>October: observed</strong> — share ~1% → 0.01–0.03% within about eight weeks. <em>Indicator:</em> live per-competition burn and allocation values (<code>apex competitions</code>).</td></tr>
       <tr><td class="num">3</td><td class="k">No customer→alpha sink</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td>Loop B is not closed. Commercial success can occur with no alpha demand whatsoever. <em>Indicator:</em> fee denomination and disposition disclosure.</td></tr>
       <tr><td class="num">4</td><td class="k">Enlarged WTA sell pressure</td><td><span class="chip c-warn">Med-High</span></td><td><span class="chip c-crit">Severe</span></td><td>~8× more alpha to concentrated, cost-bearing winners against undisclosed pool depth. <em>Indicator:</em> winner wallet hold-versus-sell behaviour post-24 July.</td></tr>
       <tr><td class="num">5</td><td class="k">Liquidity &amp; slippage</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-crit">Severe</span></td><td>Pool-derived pricing; executable depth by trade size never disclosed. <em>Indicator:</em> simulated exit slippage at 1×, 5×, 20× average daily volume.</td></tr>
       <tr><td class="num">6</td><td class="k">Insider concentration</td><td><span class="chip c-neu">Unknown</span></td><td><span class="chip c-crit">Severe</span></td><td>No signed wallet register; affiliated share unbounded. Unknowable likelihood is itself the finding. <em>Indicator:</em> publication of an affiliated-wallet register.</td></tr>
       <tr><td class="num">7</td><td class="k">Evaluation integrity under velocity</td><td><span class="chip c-warn">Medium</span></td><td><span class="chip c-crit">Severe</span></td><td>Adversarial review is the least compressible launch stage and the most likely casualty of a 340× compression. <em>Indicator:</em> held-out-physics validation of the “superhuman” result; disputed-score rate.</td></tr>
       <tr><td class="num">8</td><td class="k">Product-market fit</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-warn">High</span></td><td>Zero verified paying owners in four months of peak delivery. <em>Indicator:</em> whether the “guinea pig” trials are paid or free.</td></tr>
-      <tr><td class="num">9</td><td class="k">Validator dependence</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-warn">High</span></td><td>Scoring depends on private orchestration with no evidenced failover. <em>Indicator:</em> any independent operator reproducing a score.</td></tr>
+      <tr><td class="num">9</td><td class="k">Validator dependence</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-warn">High</span></td><td>Scoring depends on private orchestration with no evidenced failover. <strong>October: confirmed in code</strong> — validators relay orchestrator weights. <em>Indicator:</em> published seeds and validator re-scoring.</td></tr>
       <tr><td class="num">10</td><td class="k">Sandbox / weight-deserialisation security</td><td><span class="chip c-warn">Medium</span></td><td><span class="chip c-warn">High</span></td><td>Arbitrary code and model weights executed on validator infrastructure, never independently reviewed. <em>Indicator:</em> published audit or bug-bounty scope.</td></tr>
       <tr><td class="num">11</td><td class="k">Governance / no binding rights</td><td><span class="chip c-crit">High</span></td><td><span class="chip c-warn">High</span></td><td>Burn rate and emission allocation changed unilaterally, immediately, without notice. <em>Indicator:</em> a published authority matrix with notice periods.</td></tr>
       <tr><td class="num">12</td><td class="k">Solver attrition</td><td><span class="chip c-warn">Med-High</span></td><td><span class="chip c-warn">Med</span></td><td>WTA with incumbent carry-over concentrates rewards; median entrant economics are poor. <em>Indicator:</em> cohort retention excluding repeat winners.</td></tr>
@@ -752,6 +784,8 @@ footer p{margin-bottom:10px}
   <p><strong>For the investment committee.</strong> Treat SN1 alpha as what the verified mechanics say it is — a leveraged, reflexive claim on Bittensor emission share with an attached engineering option, not a revenue-linked asset. Size any position against protocol-governance risk rather than subnet-execution risk. Require executable depth analysis before sizing. Set an explicit re-underwriting trigger on the September stage-gate and the Exploit disclosure, and treat the paid-versus-free structure of the trials as the single cleanest read on whether management believes its own commercial thesis.</p>
 
   <h3>Fifteen must-answer questions</h3>
+
+  <p style="font-size:14px;color:var(--ink-2)"><strong>Status at 4 October.</strong> Q1 is resolved by code: TAO goes to an operator address. Q2 is substantially answered: ~85% burn per the team on 22 June. Q3 is partly answered by a single-source share series. Q12 is answered in the negative by code: validators do not score. The rest are open. Two sharper questions supersede Q1 and Q12. <strong>(a)</strong> Why did the fee recipient move from a coldkey to a hotkey on 3 September, and what happens to TAO arriving at both addresses? <strong>(b)</strong> What are the live base burn rate, burn factor and allocation for each competition, and will they be published with every change?</p>
 
   <ol class="qlist">
     <li><b>Is the submission fee denominated in TAO or alpha, and is it burned, recycled, or paid to a Macrocosmos-controlled address?</b><span>The only question that can change the value-capture map on its own. <em>Source: on-chain trace of a single submission; one sentence of documentation.</em></span></li>
@@ -776,7 +810,268 @@ footer p{margin-bottom:10px}
 
 <!-- ============ 7 ============ -->
 <section id="s7">
-  <div class="sechead"><div class="secnum">07</div><h2>Method, evidence classes &amp; limitations</h2></div>
+  <div class="sechead"><div class="secnum">07</div><h2>Five weeks on: what the record now shows</h2></div>
+  <div class="col">
+
+  <p class="lede">This section folds in three new bodies of evidence: the public Apex repository at <code>v4.4.12</code> (2 October), a 1,380-message export of the main Apex channel covering 3 June to 2 October, and a third-party overview of on-chain and X activity to early October. Some of it strengthens the memo. Some of it shows the memo was wrong, and those corrections are made in place above and listed here.</p>
+
+  <div class="callout crit">
+    <h4>Five corrections to the 31 August memo</h4>
+    <ol style="margin-bottom:0">
+      <li><strong>Emission share did not keep improving. It spiked, then collapsed.</strong> SN1’s share of network emissions is reported at ~0.09% in early July, near 1% in late July, and 0.01–0.03% by late September, ranking around #61. <span class="tag t-p">SINGLE-SOURCE</span> The spike (~11×) is close to the ~8× the emission formula predicted, which validates the mechanism. The memo was wrong about its <em>durability</em>.</li>
+      <li><strong>The pre-July burn was ~85%, not an inferred ~88%.</strong> On 22 June the co-owner stated: “we pay out currently 15% across competitions, but the burn is dynamic.” <span class="tag t-d">CHANNEL</span> The inference was close; the team’s own number now replaces it.</li>
+      <li><strong>The “scaffolds” strategy message dates from 29 June, not late August.</strong> So <code>/apex-goal</code> has been the named priority for fourteen weeks — reaffirmed on 27 July — and is not live. The website’s Builder is a contact form (9 September), and the Builder tab on agent profiles was still “coming soon” on 24 September. <span class="tag t-d">CHANNEL</span></li>
+      <li><strong>Aurelius did pay, according to the team.</strong> The memo said there was no evidence of payment. On 29 June the co-owner wrote that “the Aurelius team paid a fee that will be bought back into Apex” and that “Aurelius is the first commercial engagement.” <span class="tag t-d">CHANNEL</span> That is a claim, not a verified flow: on-chain proof was requested on 24 August, deferred on 28 August because the CFO was on leave, and was still outstanding at 2 October.</li>
+      <li><strong>Validator independence is not “unproven” — it is absent by design.</strong> The public validator does no evaluation. It downloads a weight vector from Macrocosmos’s orchestrator and writes it to chain (detail below). <span class="tag t-v">VERIFIED — CODE</span></li>
+    </ol>
+  </div>
+
+  <h3>The eight questions posted on 31 August</h3>
+
+  <p>The diligence questions were posted in a thread on 31 August, with a reminder on 16 September. As of the export’s end on 2 October, the thread contains no reply from the team. Some answers can now be reconstructed from code and from earlier messages; the table records which.</p>
+
+  <div class="tbl"><table>
+    <caption>Question status at 4 October 2026</caption>
+    <thead><tr><th style="width:24%">Question</th><th style="width:14%">Status</th><th>What is now known</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Can Apex generate its own mechanisms?</td><td><span class="chip c-crit">Open</span></td><td>No team answer. All evidence points to “not yet”: competition creation goes through a contact form, <code>/apex-goal</code> is unreleased after fourteen weeks, and no public interface lets an agent define, fund or launch a competition.</td></tr>
+      <tr><td class="k">Where does the submission fee go?</td><td><span class="chip c-ok">Resolved by code</span></td><td>A plain TAO transfer (<code>Balances.transfer_keep_alive</code>) to an address the API supplies. The production recipient is hard-coded in public settings, and it changed on 3 September (see below). <strong>Nothing is burned or swapped into alpha at the point of payment.</strong> Any buyback is a separate, off-code decision by the operator.</td></tr>
+      <tr><td class="k">Why does SN1 fund SN9 and SN13 R&amp;D?</td><td><span class="chip c-warn">Partly answered</span></td><td>On 29 June: “For SN9, these were more proof of concepts, and we haven’t translated alpha across, as modelling that is non-trivial.” A per-competition value-flow map was declined as “a lot of overhead.” Reported IOTA simulator outcomes — ~22–24K submissions and ~29% average epoch-time improvement, up to 39% <span class="tag t-p">P</span> — size the unbilled transfer.</td></tr>
+      <tr><td class="k">Aurelius buyback confirmation</td><td><span class="chip c-crit">Open</span></td><td>Acknowledged on 28 August, awaiting the CFO. No on-chain proof at 2 October, 41 days after it was first requested.</td></tr>
+      <tr><td class="k">Energy arbitrage retrospective</td><td><span class="chip c-warn">Partly answered</span></td><td>Headline results were posted publicly: best submissions ~9× the profit of a sensible reference strategy, zero transmission-line overloads, 121 rounds and 8,330 submissions <span class="tag t-p">P</span>. No written account of the winning approach was found.</td></tr>
+      <tr><td class="k">SN25-funded challenge</td><td><span class="chip c-crit">Open</span></td><td>No SN25 competition had launched by 2 October. Active tracks were Text Clustering, Humanoid Olympics and Humanoid Box Scramble.</td></tr>
+      <tr><td class="k">Capturing value after deployment</td><td><span class="chip c-crit">Open</span></td><td>Nothing in the data model records it. The competition record carries sponsor metadata but no deployment or outcome fields. <span class="tag t-v">V — CODE</span></td></tr>
+      <tr><td class="k">Where did winner emissions go?</td><td><span class="chip c-crit">Open</span></td><td>No answer. Related: by 23 September only three hotkeys were receiving miner emission, and on 17 September a team member pointed miners to auto-stake so they would not “sell all emissions simultaneously.” This can be answered from chain data without the team.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the repository actually shows</h3>
+
+  <p>The public repository was cloned and read at <code>v4.4.12</code>. Six findings matter for the investment case.</p>
+
+  <div class="tbl"><table>
+    <caption>Code-verified facts, macrocosm-os/apex at v4.4.12</caption>
+    <thead><tr><th style="width:24%">Finding</th><th>Evidence and consequence</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Fees are TAO, sent to an operator address</td><td><code>apex submit</code> composes <code>Balances.transfer_keep_alive</code> to a <code>send_address</code> returned by <code>GET /miner/submission/fee</code>. The production recipient in <code>shared/common/settings.py</code> was <code>5EtauUg5…dZepK</code> (labelled “prod ss58 coldkey”, from v4.1.21 on 28 April) and became <code>5E4bbuhJ…E4voE</code> (labelled “prod ss58 hotkey”) in v4.4.0 on 3 September — the same week as the infra migration. Both addresses are public, so total fee inflow and its onward destination can be traced by anyone.</td></tr>
+      <tr><td class="k">Burn is per competition and set on the server</td><td>Each competition carries an <code>incentive_weight</code>, a <code>base_burn_rate</code> (code default <strong>0.9</strong>, shown in the CLI as “min burn”) and a <code>burn_factor</code> that resets when a new leader appears and rises as the incumbent goes stale. Paid emission is <em>(1 − burn_factor) × incentive_weight</em>. On 14 September the active allocations summed to 50% (10% + 20% + 20%). “0% miner burn” therefore describes one setting inside a mechanism whose <em>effective</em> burn is decided daily on Macrocosmos servers. That is consistent with the emission-share collapse, since share scales with <em>(1 − b)</em>.</td></tr>
+      <tr><td class="k">Validators relay; they do not score</td><td>The validator’s weight loop calls <code>/validator/global_miner_scores</code> on the orchestrator and submits the result with <code>set_weights</code>. If the orchestrator is down, it copies stake-weighted weights already on chain. The validator package contains no evaluation or sandbox code. Yet <code>README.md</code> and <code>VALIDATORS.md</code> say validators “run each submission in an isolated sandbox.” <strong>The documentation contradicts the code.</strong> With ~8 active validators <span class="tag t-p">P</span> relaying one server’s output, Yuma Consensus here is agreement with Macrocosmos.</td></tr>
+      <tr><td class="k">The public repo is a release mirror</td><td>Since March, commits are CI-bot releases and merges of <code>APEX-x.y.z-&lt;hash&gt;</code> release branches whose hashes refer to a private repository. The orchestrator — scoring, burn, fee verification, competition creation — is not public. “Open-source velocity” is real for the client and the competition packages. It is a mirror for everything else.</td></tr>
+      <tr><td class="k">Sponsors are a first-class concept</td><td><code>SponsorMetadata</code> (name, description, url) is part of every competition record. The plumbing for external owners exists, even though only one has been claimed.</td></tr>
+      <tr><td class="k">Release cadence is high</td><td>Thirteen releases in September (v4.4.0–v4.4.12). Tests exist for shared models and one competition; there are none for the validator.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Delivery since 31 August</h3>
+
+  <p><strong>Built:</strong> Humanoid Box Scramble (14 September) — the first whole-body manipulation task: 22 actuated joints, 199 boxes with mass, size and grip redrawn each round from a hidden seed, and a 1.6 m finish platform. Humanoid Olympics removed scoring caps on the jumps (18 September), then added a 200 m race walk and randomised hurdles (v0.7.1, 28 September). Energy Arbitrage closed with the results above. After a mid-competition difficulty increase, the leading policy fell from 1.84 to 0.35; a 1.70 appeared within 84 minutes, and the field was back near its prior record within six days. <span class="tag t-p">P</span> That is the best public evidence yet of rapid, genuine adaptation.</p>
+
+  <p><strong>Broken:</strong> evaluations stalled during an infrastructure-migration week (1–7 September). Fee payments failed with HTTP 500 on 29 September and were fixed the same day. Mid-round scoring updates moved the crown twice (v0.5.x and v0.6.0). In one case an identical file scored 0.000000 and then 0.824481 either side of an update. The team has since committed to making changes only at round boundaries. Box Scramble’s repository was public for weeks before launch, so an automated job claimed first place minutes after activation; the fix is a 15–30-minute pre-announcement.</p>
+
+  <p><strong>Concentration and attention:</strong> on 23 September, three hotkeys were receiving all miner emission on a 256-slot subnet. Channel volume fell from 522 messages in June to 226 in August and 248 in September.</p>
+
+  <h3>The token picture in October</h3>
+
+  <p>Market figures come from snapshots that disagree with each other, so ranges are given. Alpha trades at ~0.0066 τ (~$2.03). Market capitalisation is ~$3.3M in an early-October snapshot <span class="tag t-p">P</span> and ~$10.8M in an undated aggregator figure, with a fully-diluted value of ~$68.9M. Issuance is ~7,200 α per day. Staking APY is ~68%. The owner has ~11.7% of stake under a perpetual lock. There are ~8 validators out of 128 slots, and all 256 neuron slots are filled.</p>
+
+  <div class="tbl"><table>
+    <caption>Protocol TAO inflow to the SN1 pool, two regimes — replaces the August illustration</caption>
+    <thead><tr><th>Quantity</th><th class="num">Late July (~1%)</th><th class="num">Late Sept (0.03%)</th><th class="num">Late Sept (0.01%)</th></tr></thead>
+    <tbody>
+      <tr><td class="k">TAO/day into pool reserve</td><td class="num">~36</td><td class="num">~1.1</td><td class="num">~0.36</td></tr>
+      <tr><td class="k">TAO/month into pool reserve</td><td class="num">~1,095</td><td class="num">~33</td><td class="num">~11</td></tr>
+      <tr><td class="k">Cited ~50 τ/month buyback as % of inflow</td><td class="num">~5%</td><td class="num">~150%</td><td class="num">~455%</td></tr>
+      <tr><td class="k">$10–20 paid submissions/day to match inflow</td><td class="num">~550–1,100</td><td class="num">~17–33</td><td class="num">~6–11</td></tr>
+    </tbody>
+  </table></div>
+
+  <p style="font-size:13.5px;color:var(--muted)">Assumptions: 0.5 τ/block network issuance <span class="tag t-v">V</span>; TAO ≈ $305, implied by the alpha quotes; shares from the October snapshot <span class="tag t-p">P</span>. For scale, Energy Arbitrage alone averaged ~69 submissions a day over its 121 daily rounds — though not every submission paid, since fees varied from $1 to $20 and rejected entries can reuse their fee.</p>
+
+  <div class="callout warn">
+    <h4>The August conclusion has flipped</h4>
+    <p>In August this memo said the subsidy exceeded revenue-linked buying by about fifty times “at any plausible emission share above 0.05%.” SN1 then fell below 0.05%. At 0.01–0.03%, the protocol adds only ~11–33 τ a month to the pool. Meanwhile the operator’s fee address <em>probably</em> receives as much TAO as the pool, or more, through a few dozen paid submissions a day. <span class="tag t-i">INFERRED</span> Tracing both addresses would settle it.</p>
+    <p style="margin-bottom:0"><strong>External revenue went from immaterial to first-order — not because revenue grew, but because the subsidy shrank.</strong> At today’s share, one routed sponsor fee or a disciplined fee-to-buyback policy would move the pool more than the protocol does. Two other things are true at once. Issuance of ~2.6M α a year runs at roughly 80–160% of circulating supply, so the ~68% staking yield is dilution compensation, not income. And the owner’s ~11.7% perpetual lock is the first hard alignment signal in the file.</p>
+  </div>
+
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <div class="sechead"><div class="secnum">08</div><h2>Bittensor fit, moat and the path to margin</h2></div>
+  <div class="col">
+
+  <p class="lede">Is Bittensor the right place to build Apex, where would a profit margin come from, and who can take it away? One structural fact runs underneath every answer in this section.</p>
+
+  <div class="pull">Apex’s moat against centralised competitors <b>is</b> the emission subsidy. Apex’s problem for token holders <b>is</b> the same subsidy.</div>
+
+  <p>Solvers bring their own GPUs and their own hours, and the protocol pays them. A sponsor therefore buys a search over thousands of attempts while funding only the evaluation. No centralised competitor can match that price. But every unit of that advantage is a claim on emissions, and section 07 shows how quickly the claim can shrink. The strategic task over the next eighteen months is to convert a subsidy-based moat into moats that survive without the subsidy, before it fades further.</p>
+
+  <h3>Why Bittensor fits</h3>
+  <ul>
+    <li><strong>Pre-funded labour and compute.</strong> Energy Arbitrage drew 8,330 submissions over 121 rounds; the IOTA simulator drew ~22–24K. <span class="tag t-p">P</span> No in-house team explores at that scale for the cost of evaluation alone. This is the margin engine (below).</li>
+    <li><strong>A permissionless talent pool that includes agents.</strong> The agent-native CLI works. As early as July a miner complained that “anyone can win by use claude code” — a complaint about difficulty, but also proof that autonomous solvers really compete.</li>
+    <li><strong>A native payment rail.</strong> Global entrants pay fees in TAO with no card processing, and sponsor payments could settle on chain where anyone can audit them.</li>
+    <li><strong>Captive B2B demand.</strong> There are more than 128 subnets, and every one needs incentive-mechanism design, benchmarks and optimisation work. Macrocosmos’s own SN9 and SN13 have already consumed Apex output. Under the ossification roadmap, the need for automated, neutral mechanism design grows.</li>
+  </ul>
+
+  <h3>Why it may not</h3>
+  <ul>
+    <li><strong>Protocol churn suppresses holder features.</strong> The operator said so directly on 28 August: changes to Bittensor “have been very thick and fast, so we are hesitant to build features that might immediately become obsolete.” <span class="tag t-d">CHANNEL</span> The emission-allocation rules have changed three times since November 2025.</li>
+    <li><strong>The token is not the business.</strong> Fees are TAO sent to an operator address. Nothing in code ties usage to alpha. The business can succeed while the token fails, and the reverse.</li>
+    <li><strong>The consensus layer adds cost but not trust.</strong> Scores come from one private orchestrator and validators relay them. An enterprise customer gets no verifiability benefit over a centralised host today, but still carries the token, regulatory and confidentiality baggage.</li>
+    <li><strong>Openness conflicts with enterprise buyers.</strong> Code reveal and downloadable winning artifacts are good for cooperative compounding and bad for paying owners who want exclusivity, confidentiality or IP assignment.</li>
+    <li><strong>The “swarm” is a handful of professionals.</strong> Three hotkeys earned all miner emission on 23 September. Winner-takes-all plus fees selects for a few well-equipped operators. That is not bad for a sponsor, but it narrows the diversity advantage that is the core of the pitch.</li>
+    <li><strong>Thin liquidity discounts the subsidy.</strong> At a ~$3–11M market capitalisation, nominal issuance of ~$14K a day cannot be sold at quoted value, so the real subsidy is smaller than it looks.</li>
+  </ul>
+
+  <div class="callout">
+    <h4>Verdict on fit</h4>
+    <p style="margin-bottom:0">Bittensor is the right home for Apex’s <strong>solver side</strong>. It is the wrong home, as currently built, for its <strong>trust side</strong>, because scoring is centralised, and a costly home for its <strong>customer side</strong>, because of IP, confidentiality and token-regulatory friction. The durable architecture is a hybrid: Bittensor incentives for solvers, verifiable or attested evaluation for trust, and ordinary commercial contracts for sponsors, with a defined, on-chain share of sponsor revenue routed to SN1 alpha.</p>
+  </div>
+
+  <h3>Competitive map</h3>
+  </div>
+
+  <div class="tbl"><table style="min-width:760px">
+    <caption>Who overlaps with Apex, and where the threat sits</caption>
+    <thead><tr><th style="width:17%">Competitor</th><th style="width:26%">What it is</th><th style="width:22%">Their edge</th><th style="width:22%">Apex’s edge</th><th style="width:13%">Threat</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="k">SN66 Conjectures</td>
+        <td>Bounties for machine-checked Lean 4 proofs or counterexamples on 260 targets from DeepMind’s <code>formal-conjectures</code> (236 Erdős, 24 Green). Live since early August 2026. Bounties of ~$3.3–3.8K, paid in SN66 alpha, plus $750 “defect” awards for mis-formalised statements. <span class="tag t-d">GUIDE</span></td>
+        <td>A perfect verifier: the Lean kernel. No hidden tests, no reward hacking, no orchestrator to trust, so validation can be genuinely decentralised. A free, externally curated problem bank — ~1,400 statements tagged research-open in the 3 October snapshot. <span class="tag t-v">V</span></td>
+        <td>Breadth across domains, runnable artifacts, launch infrastructure, a sandbox for arbitrary code. SN66 has no paying customer either, and its live bounty quotes are ~18× the treasury backing them.</td>
+        <td><span class="chip c-warn">Medium</span> — as a benchmark of integrity more than a commercial rival</td>
+      </tr>
+      <tr>
+        <td class="k">Affine SN120</td>
+        <td>Const’s own incentivised RL subnet: miners train models across verifiable environments, and the Pareto-frontier model wins.</td>
+        <td>Founder and protocol attention. A single composable output (a model). The same “environments plus winner-takes-all” grammar.</td>
+        <td>Heterogeneous problem types, sponsor plumbing, robotics depth.</td>
+        <td><span class="chip c-crit">High</span> — for mindshare and the RL-environment narrative</td>
+      </tr>
+      <tr>
+        <td class="k">Ridges SN62</td>
+        <td>Agent competition platform for software-engineering agents.</td>
+        <td>One vertical with an obvious buyer. Valued at ~$50M in one snapshot — roughly 5–15× Apex. <span class="tag t-p">P</span></td>
+        <td>Generality and launch speed.</td>
+        <td><span class="chip c-warn">Medium</span> — evidence that the market rewards focus</td>
+      </tr>
+      <tr>
+        <td class="k">AlphaEvolve; OpenEvolve, ShinkaEvolve, CodeEvolve</td>
+        <td>Evolutionary coding agents: an LLM ensemble proposes code changes, an automatic evaluator filters them, and a program database keeps the best. Apex’s loop, centralised. Open-source versions run on any customer’s own evaluator.</td>
+        <td>No token, no fees, private by default, and the customer keeps the IP. The open-source tools are free apart from model API spend.</td>
+        <td>Diversity — many independent humans and agent stacks — and solver-funded GPU training. Evolutionary code agents are weak at training neural controllers; MuJoCo policies need GPU-hours that miners supply.</td>
+        <td><span class="chip c-crit">Highest</span> — this is the substitute</td>
+      </tr>
+      <tr>
+        <td class="k">AlphaProof Nexus (DeepMind)</td>
+        <td>Agentic Lean prover. Reported 9 of 353 Erdős problems and 44 of 492 OEIS conjectures resolved, at a few hundred dollars per problem (May 2026).</td>
+        <td>Frontier capability at a known marginal cost.</td>
+        <td>None in mathematics. The relevance is the pattern: frontier labs can harvest open bounty markets.</td>
+        <td><span class="chip c-warn">Indirect</span> — it caps the value of proof-style bounties</td>
+      </tr>
+      <tr>
+        <td class="k">Kaggle, DrivenData, AIcrowd, Topcoder</td>
+        <td>Incumbent competition platforms with enterprise sales, cash prizes and confidentiality controls.</td>
+        <td>Trust, contracts, data privacy, brand, very large communities.</td>
+        <td>Launch in hours rather than weeks, continuous rounds, agent-native submission, runnable artifacts, emission-subsidised prizes.</td>
+        <td><span class="chip c-warn">Medium</span> — slow, but they own the buyer relationship</td>
+      </tr>
+      <tr>
+        <td class="k">RL-environment vendors; Prime Intellect Environments Hub</td>
+        <td>Firms selling training environments to AI labs. Prime Intellect’s hub hosts 2,500+ community environments, pays $1–5K+ bounties per environment, and raised $130M in 2026. <span class="tag t-v">V</span></td>
+        <td>Capital, an established lab customer base, and format standards such as <code>verifiers</code>.</td>
+        <td>Calibrated environments: each Apex competition is an environment that a live adversarial population has already stress-tested, with a recorded difficulty curve from baseline to frontier.</td>
+        <td><span class="chip c-crit">High</span> — and the largest opportunity</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+
+  <div class="col">
+  <h3>What SN66 teaches Apex</h3>
+
+  <p>SN66 is the cleanest available contrast because it optimises exactly where Apex is weakest. Its verifier is the Lean kernel, so it scores a 10 on the utopia blueprint’s first criterion with no effort and needs no trusted orchestrator. That makes one point clear: <strong>Apex’s orchestrator-only scoring is a design choice, not a necessity.</strong> Energy Arbitrage, Text Clustering and the MuJoCo suites are deterministic given a seed. If round seeds were published after each round closes, any validator could re-score a sample and genuine consensus would follow.</p>
+
+  <p>SN66 also shows the limit Apex shares. Its quoted bounties exceed their backing roughly eighteen-fold, and a frontier agent can resolve some targets for a few hundred dollars. A bounty market without a paying sponsor is either under-funded or arbitraged by whoever has the best agent — usually a well-capitalised lab. Apex’s emission model avoids the collateral problem, because it pays as it goes. But it inherits the arbitrage problem, as the three earning hotkeys suggest. <strong>Neither subnet has solved sponsor funding.</strong> The one that does first gets a moat the other cannot copy cheaply.</p>
+
+  <p>The sensible relationship is partnership, not head-to-head competition. SN66 is a specialised verifier market; Apex is a general environment factory. Apex should borrow SN66’s verifier discipline wherever a domain allows it, and leave formal mathematics to SN66 rather than launch a rival track.</p>
+
+  <h3>Where the margin sits</h3>
+
+  <div class="tbl"><table>
+    <caption>An Apex profit-and-loss sketch — directional, not reported figures</caption>
+    <thead><tr><th style="width:26%">Line</th><th style="width:16%">Today</th><th>Assessment</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Owner emission (18%)</td><td><span class="chip c-warn">Largest</span></td><td>Largest nominal line, but illiquid. ~1,300 α a day, nominally ~$2.6K. Independent of emission share, but its realisable value depends on pool depth, and 11.7% of owner stake is perpetually locked.</td></tr>
+      <tr><td class="k">Submission fees</td><td><span class="chip c-warn">Unknown</span></td><td>Possibly the largest <em>liquid</em> line. $10–20 in TAO per paid entry, sent to the operator. Economically a tournament <em>rake</em>: miners are Apex’s only verified recurring paying customers. It works only while expected prizes exceed fees for enough entrants.</td></tr>
+      <tr><td class="k">Sponsor fees</td><td><span class="chip c-crit">One claimed</span></td><td>Aurelius (SN37). The SN25 deal is unlaunched. This is the line that turns a tournament into a business.</td></tr>
+      <tr><td class="k">Intra-group work (SN9, SN13)</td><td><span class="chip c-crit">Unbilled</span></td><td>Real value delivered (e.g. ~29% IOTA epoch-time gains <span class="tag t-p">P</span>) at a transfer price of zero.</td></tr>
+      <tr><td class="k">Cost of goods: solver labour and compute</td><td><span class="chip c-ok">≈ 0</span></td><td>Paid by emissions. <strong>This is the high-margin thesis</strong>: the operator buys exploration at the cost of evaluating it.</td></tr>
+      <tr><td class="k">Cost of goods: evaluation compute</td><td><span class="chip c-warn">Rising</span></td><td>GPU-heavy robotics and LLM-judge scoring scale with submissions; Aurelius rounds once scored zero when the GPU provider ran out. Fees partly offset this.</td></tr>
+      <tr><td class="k">Operating cost</td><td><span class="chip c-neu">Undisclosed</span></td><td>About six named staff, infrastructure, and the shared Macrocosmos overhead.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><strong>A high-margin Apex is structurally plausible</strong>, because the most expensive input — skilled exploration — is funded by someone else. Three things threaten it. (1) As emission share falls, sponsors must fund prizes directly, and the take rate compresses toward Kaggle economics. (2) Open-source evolutionary agents push the price of “automated search against an evaluator” toward the cost of model tokens. (3) Evaluation compute scales with volume. And a high margin for Macrocosmos is <em>not</em> value for SN1 alpha unless part of the revenue is routed to alpha by an auditable rule. That rule does not exist today.</p>
+
+  <h3>Moat inventory</h3>
+
+  <div class="tbl"><table>
+    <caption>What protects Apex, how long it lasts, and what erodes it</caption>
+    <thead><tr><th style="width:24%">Moat</th><th style="width:13%">Strength now</th><th style="width:13%">Durability</th><th>Eroded by</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Emission-funded exploration</td><td><span class="chip c-warn">Weakened</span></td><td><span class="chip c-crit">Low</span></td><td>Emission-share collapse, protocol churn, peers copying zero burn.</td></tr>
+      <tr><td class="k">Launch velocity (8 weeks to ~2 hours)</td><td><span class="chip c-ok">Strong</span></td><td><span class="chip c-crit">Low</span></td><td>Commoditised agent scaffolding; any well-tooled team can approach it within a year.</td></tr>
+      <tr><td class="k">Calibrated environment library and score histories</td><td><span class="chip c-warn">Emerging</span></td><td><span class="chip c-ok">High</span></td><td>Only by failing to productise it. The asset accrues with every round played.</td></tr>
+      <tr><td class="k">Robotics depth (humanoid suite)</td><td><span class="chip c-ok">Strong</span></td><td><span class="chip c-warn">Medium</span></td><td>Lab-built simulators and sim-to-real failures.</td></tr>
+      <tr><td class="k">Solver population</td><td><span class="chip c-warn">Medium</span></td><td><span class="chip c-warn">Medium</span></td><td>Winner-takes-all concentration and lower real rewards.</td></tr>
+      <tr><td class="k">Sponsor relationships</td><td><span class="chip c-crit">Weak</span></td><td><span class="chip c-ok">High if built</span></td><td>Incumbents that already own the buyer.</td></tr>
+      <tr><td class="k">Verifiable trust</td><td><span class="chip c-crit">Absent</span></td><td><span class="chip c-ok">High if built</span></td><td>Nothing yet. It is open ground.</td></tr>
+      <tr><td class="k">Netuid 1, brand, cross-subnet reach</td><td><span class="chip c-warn">Medium</span></td><td><span class="chip c-warn">Medium</span></td><td>A ~#61 emission rank and a declining channel.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The pattern is unambiguous. The two moats that are strong today — subsidy and speed — are the two with the lowest durability. The three with the highest durability — the environment library, sponsor relationships and verifiable trust — are emerging, weak or absent. <strong>Apex’s next eighteen months should be spent moving value from the left side of that ledger to the right.</strong></p>
+
+  <h3>Development avenues</h3>
+
+  <h4>Next three months — cheap moves that close the value loop</h4>
+  <ol>
+    <li><strong>Publish the fee ledger.</strong> Both recipient addresses are already public in code. A dashboard of fee inflows and what happens to them is the fastest trust win available, and it answers the most-asked holder question.</li>
+    <li><strong>Bill the sibling subnets and publish a buyback rule.</strong> Apply the Aurelius template to SN9 and SN13, and commit a fixed share of sponsor and fee revenue to on-chain buybacks of SN1 alpha. At current emission share this is first-order for the pool (section 07).</li>
+    <li><strong>Ship self-serve Builder with collateral.</strong> The 27 July idea of “collateral for the apex-goal loop” is the right one. A sponsor deposits TAO, the system converts it to SN1 alpha locked as prize collateral, and winners are paid from it alongside emissions. That makes every sponsored competition alpha demand in proportion to its prize. It is fully collateralised, unlike SN66’s quotes, and it delivers the meta-subnet claim in the same release.</li>
+    <li><strong>Make scoring re-checkable.</strong> For seeded, deterministic competitions, publish round manifests and seeds after each round closes and let validators re-score a random sample. Write the 18 September round-boundary commitment into the docs, and correct <code>VALIDATORS.md</code> to describe what validators actually do.</li>
+  </ol>
+
+  <h4>Three to twelve months — productise what already accrues</h4>
+  <ol start="5">
+    <li><strong>Sell calibrated environments to labs.</strong> Package each competition in standard environment formats, with its score history, the exploits miners found (free red-teaming), a difficulty ladder and reference policies. Market anchors run from $200–2,000 per expert task, through ~$20K per UI gym, to ~$300K for complex application clones, with exclusivity at 4–5× the non-exclusive rate. <span class="tag t-v">V</span> Two non-exclusive deals a month at $20K would exceed the protocol’s current TAO inflow to the SN1 pool by more than an order of magnitude.</li>
+    <li><strong>Choose a vertical.</strong> Ridges shows the market pays for focus. Embodied control is where Apex is genuinely ahead: Box Scramble and the Olympics suite, plus a community member already offering a Unitree G1 for a real-robot track. Run a sim-to-real pilot with a hardware partner.</li>
+    <li><strong>Convert energy arbitrage into paid pilots.</strong> A ~9× profit uplift over a reference strategy is the most commercially legible result Apex has. Publish the retrospective, then approach battery operators with private competitions on their own grid models.</li>
+    <li><strong>Release agent-initiated competition creation.</strong> This is <code>/apex-goal</code>, with screening and collateral, and it is the meta-subnet in fact.</li>
+  </ol>
+
+  <h4>Twelve to thirty-six months — become infrastructure</h4>
+  <ol start="9">
+    <li><strong>Mechanism-as-a-service for subnets.</strong> As subnets go headless, offer Apex-run competition modules that other subnets call and pay for in TAO or their own alpha.</li>
+    <li><strong>Attested evaluation for private competitions.</strong> Enclave-based scoring would let a sponsor’s data and test set stay private while results stay verifiable. That unlocks enterprise confidentiality without trusting Macrocosmos.</li>
+    <li><strong>Borrow verifiers, don’t build rival tracks.</strong> Use kernel-style verification wherever a domain allows, and partner with specialised verifier subnets such as SN66.</li>
+  </ol>
+
+  <div class="callout warn">
+    <h4>Signals that the moat is not forming, by mid-2027</h4>
+    <p style="margin-bottom:0">Intra-group work is still unbilled. Builder is still a contact form. There is no second external sponsor. Emission share stays below 0.05%. The orchestrator is still the only scorer. No environment-licensing revenue has appeared. Any four of these together would mark the bear case as the base case.</p>
+  </div>
+
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <div class="sechead"><div class="secnum">09</div><h2>Method, evidence classes &amp; limitations</h2></div>
   <div class="col">
 
   <div class="tbl"><table>
@@ -797,16 +1092,17 @@ footer p{margin-bottom:10px}
     <li><strong>No chain access.</strong> Every on-chain quantity in this memo — SN1’s emission share, pool depth, the prior burn setting, wallet concentration, winner sell behaviour — is modelled or inferred, never read. The subsidy-to-revenue ratio in section 03 is robust across assumptions; the absolute figures are not. All are answerable in an afternoon by someone with an indexer.</li>
     <li><strong>Network egress was restricted.</strong> Taostats, the Bittensor documentation site and the Macrocosmos documentation site were unreachable from the research environment. Protocol mechanics were verified through accessible secondary sources and the public repository; primary-source confirmation of the emission formula should be obtained before the mechanism ledger is relied upon in a committee paper.</li>
     <li><strong>A referenced section does not exist in the supplied document.</strong> The mandate cites “Section 22.23.4” for operational vulnerabilities. The supplied dossier’s Const commentary is appended without subsection numbering, and the operational findings actually sit in §22.8, §22.11 and §22.12. Those were used. If a fuller 22.23.4 exists, it was not in the file provided and conclusions here may be incomplete on that specific point.</li>
+    <li><strong>October evidence base.</strong> The public repository was cloned and read at <code>v4.4.12</code> (2 October); fee, burn and validator findings are from source, not documentation. The channel export covers 3 June – 2 October (1,380 messages, one channel) and is tagged <span class="tag t-d">CHANNEL</span>. The October market and emission figures come mainly from a third-party overview, tagged <span class="tag t-p">P</span>. Market-cap figures disagree across sources ($3.3M versus $10.8M), and the emission-share series is single-source. Both should be confirmed on a block explorer before any committee use. The live fee <code>send_address</code> could not be queried, because the API host was egress-blocked; the hard-coded production constant was used instead.</li>
     <li><strong>Two evidence streams are unverifiable by construction.</strong> The Discord export underlying much of the dossier’s operational record carries no completeness certificate, and the 28 August co-owner update is a single private source with an obvious interest in the claim it makes. Neither is discounted to zero; neither is load-bearing for any conclusion above.</li>
     <li><strong>Const’s 2026 commentary is thin.</strong> Three public data points across a year — one substantive post, one defensive aside, one retweet. Section 02 draws inferences from tone and qualifier choice, which is legitimate for direction and insufficient for conviction.</li>
   </ul>
 
   <h3>Sources</h3>
-  <p style="font-size:13.5px">Emission mechanics and the <em>p(1−b)</em> share formula, the 41/41/18 split, burn-versus-recycle semantics and the December 2025 halving: <a href="https://www.bittensor.com/docs/concepts/emissions">Bittensor emissions documentation</a>, <a href="https://docs.learnbittensor.org/learn/emissions">Learn Bittensor emissions</a>, <a href="https://learnbittensor.org/concepts/tokenomics/miner-burn">miner burn</a>, <a href="https://docs.taostats.io/docs/alpha-tokens">Taostats alpha tokens</a>, <a href="https://docs.learnbittensor.org/concepts/halving">halving</a>. Repository and agent surface: <a href="https://github.com/macrocosm-os/apex">macrocosm-os/apex</a> — README, <code>AGENTS.md</code>, <code>SOLVERS.md</code>, <code>VALIDATORS.md</code>. Whitepaper and consensus design: <a href="https://www.bittensor.com/whitepaper">Bittensor whitepaper</a>, <a href="https://docs.learnbittensor.org/learn/anatomy-of-incentive-mechanism">incentive mechanism anatomy</a>. Root Reborn and conviction: <a href="https://www.coindesk.com/tech/2026/06/17/a-new-bittensor-proposal-would-turn-validators-into-something-like-fund-managers">CoinDesk, 17 June 2026</a>, <a href="https://www.tao.media/what-is-bittensors-root-reborn-proposal/">TAO Media</a>. Apex and Macrocosmos positioning: <a href="https://docs.macrocosmos.ai/subnets/subnet-1-apex">Macrocosmos developer guide</a>, <a href="https://oakresearch.io/en/analyses/fundamentals/macrocosmos-bittensor-decentralized-open-ai">OAK Research</a>. Dossier: <em>Independent Research Report — Apex, Bittensor Subnet 1</em>, 24 August 2026, with its Discord export and appended Const commentary. Private: co-owner strategy message on scaffolds, onboarding and <code>/apex-goal</code>, and co-owner status update of 28 August 2026 — both single-source and unverifiable.</p>
+  <p style="font-size:13.5px">Emission mechanics and the <em>p(1−b)</em> share formula, the 41/41/18 split, burn-versus-recycle semantics and the December 2025 halving: <a href="https://www.bittensor.com/docs/concepts/emissions">Bittensor emissions documentation</a>, <a href="https://docs.learnbittensor.org/learn/emissions">Learn Bittensor emissions</a>, <a href="https://learnbittensor.org/concepts/tokenomics/miner-burn">miner burn</a>, <a href="https://docs.taostats.io/docs/alpha-tokens">Taostats alpha tokens</a>, <a href="https://docs.learnbittensor.org/concepts/halving">halving</a>. Repository and agent surface: <a href="https://github.com/macrocosm-os/apex">macrocosm-os/apex</a> — README, <code>AGENTS.md</code>, <code>SOLVERS.md</code>, <code>VALIDATORS.md</code>. Whitepaper and consensus design: <a href="https://www.bittensor.com/whitepaper">Bittensor whitepaper</a>, <a href="https://docs.learnbittensor.org/learn/anatomy-of-incentive-mechanism">incentive mechanism anatomy</a>. Root Reborn and conviction: <a href="https://www.coindesk.com/tech/2026/06/17/a-new-bittensor-proposal-would-turn-validators-into-something-like-fund-managers">CoinDesk, 17 June 2026</a>, <a href="https://www.tao.media/what-is-bittensors-root-reborn-proposal/">TAO Media</a>. Apex and Macrocosmos positioning: <a href="https://docs.macrocosmos.ai/subnets/subnet-1-apex">Macrocosmos developer guide</a>, <a href="https://oakresearch.io/en/analyses/fundamentals/macrocosmos-bittensor-decentralized-open-ai">OAK Research</a>. Dossier: <em>Independent Research Report — Apex, Bittensor Subnet 1</em>, 24 August 2026, with its Discord export and appended Const commentary. Private: co-owner strategy message on scaffolds, onboarding and <code>/apex-goal</code> (29 June 2026), and co-owner status update of 28 August 2026. October additions: <a href="https://github.com/macrocosm-os/apex">macrocosm-os/apex</a> at v4.4.12 (<code>shared/common/settings.py</code>, <code>src/cli/commands/submit.py</code>, <code>src/validator/validator.py</code>, <code>models/api/competition.py</code>); Apex channel export, 3 June – 2 October 2026; third-party “Detailed overview of SN1 Apex” (July–October 2026); <a href="https://github.com/google-deepmind/formal-conjectures">google-deepmind/formal-conjectures</a> (snapshot 3 October 2026); <a href="https://github.com/leaftensor/conjectures">SN66 conjectures guide</a>; <a href="https://the-decoder.com/google-deepminds-alphaproof-nexus-solves-decades-old-math-problems-for-a-few-hundred-dollars/">AlphaProof Nexus coverage</a>; <a href="https://arxiv.org/pdf/2509.19349">ShinkaEvolve</a>, <a href="https://arxiv.org/html/2510.14150v1">CodeEvolve</a>; <a href="https://techcrunch.com/2025/09/21/silicon-valley-bets-big-on-environments-to-train-ai-agents/">TechCrunch on RL environments</a>, <a href="https://epoch.ai/gradient-updates/state-of-rl-envs">Epoch AI RL-environment FAQ</a>, <a href="https://www.pymnts.com/news/investment-tracker/2026/prime-intellect-raises-130-million-to-help-companies-train-ai-agents/">Prime Intellect raise</a>; <a href="https://bittensor.ai/subnets/62">Ridges SN62</a>; <a href="https://simplytao.ai/blog/your-simple-guide-to-affine-sn120">Affine SN120</a>; <a href="https://www.coingecko.com/en/coins/apex-3">CoinGecko SN1</a>.</p>
 
   <footer>
     <p><strong>Research and due diligence only.</strong> This memorandum does not provide personalised investment advice, a buy, sell, hold, stake or allocation recommendation, a price forecast, an expected return, or any trading instruction. Digital-asset investments can result in substantial or total capital loss.</p>
-    <p>Every rating expresses evidence and disclosure quality, not expected performance. Where the record is absent, this memorandum records absence — absence of evidence is not evidence of misconduct, and several gaps identified here may be legitimately confidential. Prepared 31 August 2026 against an evidence cutoff of the same date.</p>
+    <p>Every rating expresses evidence and disclosure quality, not expected performance. Where the record is absent, this memorandum records absence — absence of evidence is not evidence of misconduct, and several gaps identified here may be legitimately confidential. Prepared 31 August 2026; revised 4 October 2026 against an evidence cutoff of the same date.</p>
   </footer>
 
   </div>
