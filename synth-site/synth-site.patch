@@ -1,6 +1,6 @@
-From f814e468fbe32a2424abaffb713b91e10f3be8b7 Mon Sep 17 00:00:00 2001
+From 98e587ad1b698c1ed9e55151c798d443698b38fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 23:35:49 +0000
+Date: Sat, 26 Dec 2026 23:37:31 +0000
 Subject: [PATCH 1/2] Fix the public feeds behind the website
 
 dashboard.json
@@ -595,9 +595,9 @@ index 5bfecfb..672b57c 100644
 +    assert got["v1_x"]["metrics"]["return_pct"] == 0.05
 +    assert got["v1_x"]["live_metrics"]["return_pct"] == -0.02
 
-From 72e6d607495378bb26d13c96dcd1d35018388046 Mon Sep 17 00:00:00 2001
+From d2919d8adfbbc42e27f3b4a2d6ec9191729696f5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 23:35:50 +0000
+Date: Sat, 26 Dec 2026 23:37:31 +0000
 Subject: [PATCH 2/2] Redesign the website and build it from the public feeds
 
 Every page now comes from site/pages/ through site/build.py, which writes the
@@ -775,7 +775,7 @@ index 0000000..0a624e6
 +WantedBy=timers.target
 diff --git a/site/build.py b/site/build.py
 new file mode 100644
-index 0000000..7cb61e8
+index 0000000..395f38c
 --- /dev/null
 +++ b/site/build.py
 @@ -0,0 +1,304 @@
@@ -895,7 +895,7 @@ index 0000000..7cb61e8
 +
 +
 +def glance_block(doc: dict) -> str:
-+    """Every planned change on one screen, linked to its entry further down."""
++    """Every planned change in one list, linked to its entry further down."""
 +    out = []
 +    for g in doc["groups"]:
 +        rows = "".join(f'<li><a href="#{esc(c["id"])}">{rich(c["title"])}</a><span>{rich(c["when"])}</span><span>{rich(c["state"])}</span></li>'
@@ -1224,7 +1224,7 @@ index 0000000..a48fa5c
 +}
 diff --git a/site/data/changes/index.html b/site/data/changes/index.html
 new file mode 100644
-index 0000000..af73fdb
+index 0000000..e59d8b1
 --- /dev/null
 +++ b/site/data/changes/index.html
 @@ -0,0 +1,79 @@
@@ -1240,7 +1240,7 @@ index 0000000..af73fdb
 +<meta name="twitter:card" content="summary_large_image">
 +<link rel="icon" href="/favicon.svg?v=7ea64e3d" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=7ea64e3d" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.ico?v=7ea64e3d" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=61990c97" sizes="256x256">
 +<link rel="preload" href="/site/fonts/serif-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/site/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-+<link rel="stylesheet" href="/site/style.css?v=1394ef98"></head>
++<link rel="stylesheet" href="/site/style.css?v=0c8b1ed9"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -1309,7 +1309,7 @@ index 0000000..af73fdb
 +<script src="/site/home.js?v=d3a45a04" defer></script></body></html>
 diff --git a/site/data/index.html b/site/data/index.html
 new file mode 100644
-index 0000000..4c80e80
+index 0000000..7407188
 --- /dev/null
 +++ b/site/data/index.html
 @@ -0,0 +1,134 @@
@@ -1325,7 +1325,7 @@ index 0000000..4c80e80
 +<meta name="twitter:card" content="summary_large_image">
 +<link rel="icon" href="/favicon.svg?v=7ea64e3d" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=7ea64e3d" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.ico?v=7ea64e3d" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=61990c97" sizes="256x256">
 +<link rel="preload" href="/site/fonts/serif-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/site/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-+<link rel="stylesheet" href="/site/style.css?v=1394ef98"></head>
++<link rel="stylesheet" href="/site/style.css?v=0c8b1ed9"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -5458,7 +5458,7 @@ index d92bb64..a287998 100755
 +            "og": args.og_ver,
          },
 diff --git a/site/homepage/index.html b/site/homepage/index.html
-index 1e86a3f..495b388 100644
+index 1e86a3f..ec91286 100644
 --- a/site/homepage/index.html
 +++ b/site/homepage/index.html
 @@ -1,3 +1,4 @@
@@ -5481,7 +5481,7 @@ index 1e86a3f..495b388 100644
 -<link rel="preload" href="/hero/live.json" as="fetch" crossorigin></head>
 -<body><div class="shell"><div class="frame">
 -<header class="header"><a class="brand" href="/" aria-label="Synth home"><img class="wordmark" src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
-+<link rel="stylesheet" href="/site/style.css?v=1394ef98"><link rel="stylesheet" href="/hero/live-labels.css"></head>
++<link rel="stylesheet" href="/site/style.css?v=0c8b1ed9"><link rel="stylesheet" href="/hero/live-labels.css"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -7710,7 +7710,7 @@ index 0000000..2857859
 +  ]);
 +})();
 diff --git a/site/homepage/site/style.css b/site/homepage/site/style.css
-index 957f14d..8de05c5 100644
+index 957f14d..a278d9f 100644
 --- a/site/homepage/site/style.css
 +++ b/site/homepage/site/style.css
 @@ -1,421 +1,402 @@
@@ -8255,7 +8255,7 @@ index 957f14d..8de05c5 100644
 +.rule+p{margin-top:14px}
 +.rule span{display:block;padding-left:4ch;text-indent:-4ch}
 +
-+/* every planned change on one screen */
++/* the list of all planned changes */
 +.glance{margin-top:26px;padding:4px 20px 6px;border:1px solid var(--landing-border);border-radius:14px;background:var(--landing-raised)}
 +.glance ul{list-style:none}
 +.glanceLabel{margin-top:16px;font-size:14px;color:var(--landing-subtle)}
@@ -8926,7 +8926,7 @@ index 0000000..1acdd49
 +</ul>
 +</section>
 diff --git a/site/skill/index.html b/site/skill/index.html
-index 4a4363f..11b1821 100644
+index 4a4363f..de155cc 100644
 --- a/site/skill/index.html
 +++ b/site/skill/index.html
 @@ -1,50 +1,164 @@
@@ -8963,7 +8963,7 @@ index 4a4363f..11b1821 100644
 +<meta name="twitter:card" content="summary_large_image">
 +<link rel="icon" href="/favicon.svg?v=7ea64e3d" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=7ea64e3d" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.ico?v=7ea64e3d" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=61990c97" sizes="256x256">
 +<link rel="preload" href="/site/fonts/serif-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/site/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-+<link rel="stylesheet" href="/site/style.css?v=1394ef98"></head>
++<link rel="stylesheet" href="/site/style.css?v=0c8b1ed9"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -9504,7 +9504,7 @@ index 9c8a796..9081c7e 100644
 +  F.watch(["skill"], [["skill", (f) => { feed = f.skill; draw(); }]]);
  })();
 diff --git a/site/strategy/index.html b/site/strategy/index.html
-index 3d504c9..4214fd2 100644
+index 3d504c9..a46ff92 100644
 --- a/site/strategy/index.html
 +++ b/site/strategy/index.html
 @@ -1,72 +1,138 @@
@@ -9542,7 +9542,7 @@ index 3d504c9..4214fd2 100644
 +<meta name="twitter:card" content="summary_large_image">
 +<link rel="icon" href="/favicon.svg?v=7ea64e3d" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=7ea64e3d" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.ico?v=7ea64e3d" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=61990c97" sizes="256x256">
 +<link rel="preload" href="/site/fonts/serif-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/site/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-+<link rel="stylesheet" href="/site/style.css?v=1394ef98"></head>
++<link rel="stylesheet" href="/site/style.css?v=0c8b1ed9"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
