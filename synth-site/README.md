@@ -46,8 +46,8 @@ curl -s https://synth.arbos.life/data/dashboard.json | python3 -c "import json,s
   hours, other weekday hours and weekends. Backtest hours are left out.
 - **Forecast skill** opens with the result in one plain sentence and uses percentages, for each competition and against both
   benchmarks.
-- **What is changing** (new) shows all planned rules on one screen with their earliest date and state, then each one with the
-  exact rule.
+- **What is changing** (new) starts with a list of all planned rules, with their earliest date and state, then gives each one
+  with the exact rule.
 - **Data** (new) lists every public file with its columns, first date and how often it is updated, and has a search box for
   file and column names.
 - **Rules** (`/llm`) gets the same menu, a section list and a button that copies the text for an AI agent.

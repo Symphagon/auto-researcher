@@ -1,6 +1,6 @@
-From 502ed00ddf2feb249b8f582db711e864334dc890 Mon Sep 17 00:00:00 2001
+From f814e468fbe32a2424abaffb713b91e10f3be8b7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 21:18:21 +0000
+Date: Sat, 26 Dec 2026 23:35:49 +0000
 Subject: [PATCH 1/2] Fix the public feeds behind the website
 
 dashboard.json
@@ -595,9 +595,9 @@ index 5bfecfb..672b57c 100644
 +    assert got["v1_x"]["metrics"]["return_pct"] == 0.05
 +    assert got["v1_x"]["live_metrics"]["return_pct"] == -0.02
 
-From f5816c3eeb874f4f53a6b3daefa82b7491cdfb9f Mon Sep 17 00:00:00 2001
+From 72e6d607495378bb26d13c96dcd1d35018388046 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 21:18:21 +0000
+Date: Sat, 26 Dec 2026 23:35:50 +0000
 Subject: [PATCH 2/2] Redesign the website and build it from the public feeds
 
 Every page now comes from site/pages/ through site/build.py, which writes the
@@ -607,8 +607,8 @@ browser; a test checks that both compute the same values.
 Overview, Track record and Forecast skill are rewritten for a first-time
 reader and for phones. The overview shows the plan as three stages under one
 progress bar. New: /data/ lists every public file and can be searched,
-/data/changes/ shows all planned rule changes on one screen and then each with
-its exact rule. /llm gets the same menu, a title and a section list.
+/data/changes/ starts with a list of all planned rule changes and then gives
+each with its exact rule. /llm gets the same menu, a title and a section list.
 
 The homepage keeps its live chart block. hero_live.py and build.py share a
 lock, because both write that file. If build.py may not write somewhere, it
@@ -663,10 +663,10 @@ Claude-Session: https://claude.ai/code/session_01UpmNGAjJm3nRQb56g2m7dz
  site/homepage/index.html               |  244 +-
  site/homepage/site/charts.js           |  247 ++
  site/homepage/site/feeds.js            |  344 +++
- site/homepage/site/home.js             |  482 +---
+ site/homepage/site/home.js             |  512 +---
  site/homepage/site/og.jpg              |  Bin 0 -> 48112 bytes
  site/homepage/site/overview.js         |   51 +
- site/homepage/site/style.css           |  779 +++---
+ site/homepage/site/style.css           |  781 +++---
  site/pages/changes.html                |   11 +
  site/pages/data.html                   |   13 +
  site/pages/footer.html                 |    8 +
@@ -682,7 +682,7 @@ Claude-Session: https://claude.ai/code/session_01UpmNGAjJm3nRQb56g2m7dz
  site/strategy/strategy.css             |   56 -
  site/strategy/strategy.js              |  190 +-
  site/tests/test_build.py               |  441 +++
- 32 files changed, 7048 insertions(+), 1557 deletions(-)
+ 32 files changed, 7083 insertions(+), 1554 deletions(-)
  create mode 100644 deploy/systemd/sn50-site-build.service
  create mode 100644 deploy/systemd/sn50-site-build.timer
  create mode 100644 site/build.py
@@ -775,7 +775,7 @@ index 0000000..0a624e6
 +WantedBy=timers.target
 diff --git a/site/build.py b/site/build.py
 new file mode 100644
-index 0000000..08271ac
+index 0000000..7cb61e8
 --- /dev/null
 +++ b/site/build.py
 @@ -0,0 +1,304 @@
@@ -874,14 +874,14 @@ index 0000000..08271ac
 +
 +
 +def change_item(c: dict) -> str:
-+    body = f'<span class="when">{rich(c["when"])} · {rich(c["state"])}</span><h3 id="{esc(c["id"])}">{rich(c["title"])}</h3><p>{rich(c["summary"])}</p>'
++    body = f'<span class="when">{rich(c["when"])} · {rich(c["state"])}</span><h3>{rich(c["title"])}</h3><p>{rich(c["summary"])}</p>'
 +    if c.get("rule"):
 +        body += rule_block(esc(c["rule"]))
 +    if c.get("test"):
 +        body += f'<p><b>What has to happen first.</b> {rich(c["test"])}</p>'
 +    if c.get("links"):
 +        body += '<p class="links">' + " ".join(f'<a href="{esc(x["url"])}">{esc(x["label"])}</a>' for x in c["links"]) + "</p>"
-+    return f'<li class="change">{body}</li>'
++    return f'<li class="change" id="{esc(c["id"])}">{body}</li>'
 +
 +
 +def changes_block(doc: dict) -> str:
@@ -1224,7 +1224,7 @@ index 0000000..a48fa5c
 +}
 diff --git a/site/data/changes/index.html b/site/data/changes/index.html
 new file mode 100644
-index 0000000..634a0b8
+index 0000000..af73fdb
 --- /dev/null
 +++ b/site/data/changes/index.html
 @@ -0,0 +1,79 @@
@@ -1240,7 +1240,7 @@ index 0000000..634a0b8
 +<meta name="twitter:card" content="summary_large_image">
 +<link rel="icon" href="/favicon.svg?v=7ea64e3d" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=7ea64e3d" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.ico?v=7ea64e3d" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=61990c97" sizes="256x256">
 +<link rel="preload" href="/site/fonts/serif-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/site/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-+<link rel="stylesheet" href="/site/style.css?v=2f375382"></head>
++<link rel="stylesheet" href="/site/style.css?v=1394ef98"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -1274,28 +1274,28 @@ index 0000000..634a0b8
 +<section class="section tight" aria-labelledby="scoring"><h2 class="heading" id="scoring">Scoring and pay</h2>
 +<p class="lead">None of these is decided. The first five will be reviewed in this order. In the formulas, 1h is crypto for the next hour, 24h_crypto is crypto for the next day, and 24h_eq is stocks and commodities for the next day.</p>
 +<ol class="changes">
-+<li class="change"><span class="when">Not before 4&nbsp;January 2027 · Leading candidate</span><h3 id="entry-debt">Entry debt that fades</h3><p>A new miner starts each competition with a debt, and earns next to nothing until good forecasts have paid it back. Today that debt never shrinks by itself. With this change it would, for miners whose forecasts keep helping.</p><code class="rule"><span>1h and 24h_eq, at the end of each 3-day window:</span><span>  if trailing_3d &gt; 0 and trailing_7d &gt; 0,</span><span>  the remaining entry debt E decays with a half-life of 7 days</span><span>  debt from losses, L, never decays</span><span>24h_crypto:</span><span>  d0 = 0.1926 instead of up to 1.0, no decay</span></code><p><b>What has to happen first.</b> A public test of 48 to 72 hours. In it, the new rule may not give main pay to a miner with a negative lifetime score, unless today’s rule pays that miner too. The test has not started: the public files hold the 24h_crypto part, but an older version of the rest (columns D_B_k3_crypto and D_C_t7_7d). It is also open whether fading counts from registration or from the switch. In a check of 26&nbsp;December, 256 simulated miners without skill took 7.2% of the 24h_crypto pay under the new rule and 1.1% under today’s.</p><p class="links"><a href="/data/entry-friction-shadow/d0_latest_keys.txt">Every miner’s debt in the test</a> <a href="/data/entry-friction-shadow/d0_sybil.json">Check with simulated miners</a> <a href="/data/entry-friction-shadow/README.txt">How to read it</a></p></li>
-+<li class="change"><span class="when">Not before 4&nbsp;January 2027 · In testing</span><h3 id="quiet-hours">A wider scale for gold, oil and shares after quiet hours</h3><p>Forecasts are measured in units of how much the price moved in the last 6 hours. When markets are closed, that is close to zero. For forecasts of 3 hours and longer, this change would use the typical movement of recent open sessions if that is larger.</p><code class="rule"><span>24h_eq, horizons h &gt;= 180 min:</span><span>  r_h = max(1, sigma_open / sigma_6h)</span><span>  sigma_6h = volatility of the last 6 hours, as used today</span><span>  sigma_open = median realized 1h volatility</span><span>  of the last 5 completed open sessions (at least 3, each &gt;= 300 min)</span><span>open sessions in winter, UTC:</span><span>  shares and S&amp;P 500: 14:30 to 21:00</span><span>  gold and oil: Sunday 23:00 to Friday 22:00, without 22:00 to 23:00</span></code><p><b>What has to happen first.</b> Results from the Christmas closure, 24 to 28&nbsp;December. Synth has promised to publish the exact formula and its start time in advance.</p></li>
-+<li class="change"><span class="when">Not before 20&nbsp;January 2027 · Test not started</span><h3 id="own-score">Half of the weight from each miner’s own score</h3><p>Weights in the blend come from a fit to the last 72 hours, which leaves many accurate miners with almost none. This would give half of all weight to the 20 best by their own score and count near-copies as one. The test starts with stocks and commodities.</p><code class="rule"><span>w = 0.5 * w_em + 0.5 * w_own</span><span>w_em = today’s fitted weight</span><span>w_own proportional to exp(100 * m) for the 20 best clusters,</span><span>  m from the best member, split equally inside the cluster</span><span>m = mean of log p_i(k*) - log p_H(k*) over the fit window</span><span>p_i(k*), p_H(k*) = chance that miner i and the house model</span><span>  gave to what happened</span><span>same cluster if mean |log p_i(k*) - log p_j(k*)| &lt; 0.06</span><span>  on shared rows (at least 50)</span></code><p><b>What has to happen first.</b> 28 new final blocks per competition. They take 14 days and start after 4&nbsp;January. The new blend has to beat the live one by more than 1 standard error over all three competitions, and may not be more than 1 standard error worse in any of them. It also has to pass tests against copies.</p><p class="links"><a href="/data/odd_even/README.txt">Guide to each miner’s log score per block (close to m, but not the same)</a></p></li>
-+<li class="change"><span class="when">Not before 4&nbsp;January 2027 · In testing</span><h3 id="wider-blend">A published blend that leans on more miners</h3><p>Most of the weight in the published blend sits on a few miners. This would mix in a small share for every active miner in the 1-hour crypto competition. It changes the published forecast, not the pay.</p><code class="rule"><span>1h only:</span><span>  w_pub = (1 - e) * w_live + e * q</span><span>  q_i proportional to 1 / s_i, over all active miners</span><span>  s_i = max(sum_j exp(-d_ij / 0.01), active miners on the same coldkey)</span><span>  d_ij = mean |log p_i(k*) - log p_j(k*)| on shared rows (at least 50)</span><span>  p_i(k*) = chance that miner i gave to what happened</span><span>  main version: e = 0.2, without the house model</span><span>  also tested: e = 0, 0.07, 0.2, 0.4, each with and without the house model</span></code><p><b>What has to happen first.</b> Better results than the live blend on new blocks, counted since its redesign on 24&nbsp;December. How many blocks, and what counts as better, is not published yet.</p></li>
-+<li class="change"><span class="when">No date · In testing</span><h3 id="direction">A separate competition for direction</h3><p>Scores today mostly reward getting the size of a move right. This would pay miners in the 1h competition separately for leaning the right way, up or down. It would start at up to 5%. Whether that means 5% of the 1h competition or of all miner pay is not clear yet.</p><p><b>What has to happen first.</b> At least 3 miners earn, and none of them more than 60%. Someone qualifies in at least half of the blocks. Copied and fake miners earn about nothing. Trading on it makes money after fees.</p><p class="links"><a href="/data/odd-shadow/gates.txt">Every miner and gate</a> <a href="/data/odd-shadow/blocks.jsonl">Totals per block</a></p></li>
-+<li class="change"><span class="when">Not before 6&nbsp;January 2027 · In testing</span><h3 id="long-closures">Older rounds in the fit after long market closures</h3><p>Weights for stocks and commodities are fitted to the last 72 hours. After a long holiday nearly all of that comes from closed markets. This would add older rounds from open hours.</p><code class="rule"><span>24h_eq, if an asset has fewer than 12 open hourly rounds in the 72h window:</span><span>  add its older open rounds, at most 96h old</span><span>also tested: 20 rounds, 120h</span></code><p><b>What has to happen first.</b> The results over Christmas and New Year, compared with the live rule.</p></li>
-+<li class="change"><span class="when">Not before 4&nbsp;January 2027 · Being designed</span><h3 id="near-copies">Less pay for near-copies</h3><p>A miner whose forecasts are a slightly changed copy of another’s would earn less. Honest miners can also be very close to each other, so distance alone is not enough. The idea so far is to look at two signs together: how close two forecasts are, and whether they are wrong in the same rounds.</p><p><b>What has to happen first.</b> A version that finds copies without punishing honest miners. Synth has promised to publish how close each miner is to the nearest other one before anything goes live.</p></li>
-+<li class="change"><span class="when">No date · On hold</span><h3 id="missed-rounds">How missed rounds are filled in</h3><p>Weights are fitted to the last 72 hours. Where a miner has no forecast yet, the typical miner’s result counts instead, so even a strong new miner has no weight for 2 days or longer. A test filled the gaps with the blend’s own result. In the worst cases, miners without any skill then took almost all of the weight in the 1h competition, so it will not go live like that. Today’s rule fails some of these cases too, above all in the 24-hour competitions.</p><code class="rule"><span>next version to test:</span><span>  calm rounds: the blend’s own result</span><span>  stressed rounds: the typical miner’s result, as today</span><span>  a limit on weight that grows with the share of rounds answered</span></code><p><b>What has to happen first.</b> A version in which skipping hard rounds does not pay. What counts as a stressed round is still open.</p><p class="links"><a href="/data/entry-friction-shadow/absent_fit_summary.txt">Results so far</a> <a href="/data/entry-friction-shadow/absent_fit_stress.txt">Stress tests</a></p></li>
++<li class="change" id="entry-debt"><span class="when">Not before 4&nbsp;January 2027 · Leading candidate</span><h3>Entry debt that fades</h3><p>A new miner starts each competition with a debt, and earns next to nothing until good forecasts have paid it back. Today that debt never shrinks by itself. With this change it would, for miners whose forecasts keep helping.</p><code class="rule"><span>1h and 24h_eq, at the end of each 3-day window:</span><span>  if trailing_3d &gt; 0 and trailing_7d &gt; 0,</span><span>  the remaining entry debt E decays with a half-life of 7 days</span><span>  debt from losses, L, never decays</span><span>24h_crypto:</span><span>  d0 = 0.1926 instead of up to 1.0, no decay</span></code><p><b>What has to happen first.</b> A public test of 48 to 72 hours. In it, the new rule may not give main pay to a miner with a negative lifetime score, unless today’s rule pays that miner too. The test has not started: the public files hold the 24h_crypto part, but an older version of the rest (columns D_B_k3_crypto and D_C_t7_7d). It is also open whether fading counts from registration or from the switch. In a check of 26&nbsp;December, 256 simulated miners without skill took 7.2% of the 24h_crypto pay under the new rule and 1.1% under today’s.</p><p class="links"><a href="/data/entry-friction-shadow/d0_latest_keys.txt">Every miner’s debt in the test</a> <a href="/data/entry-friction-shadow/d0_sybil.json">Check with simulated miners</a> <a href="/data/entry-friction-shadow/README.txt">How to read it</a></p></li>
++<li class="change" id="quiet-hours"><span class="when">Not before 4&nbsp;January 2027 · In testing</span><h3>A wider scale for gold, oil and shares after quiet hours</h3><p>Forecasts are measured in units of how much the price moved in the last 6 hours. When markets are closed, that is close to zero. For forecasts of 3 hours and longer, this change would use the typical movement of recent open sessions if that is larger.</p><code class="rule"><span>24h_eq, horizons h &gt;= 180 min:</span><span>  r_h = max(1, sigma_open / sigma_6h)</span><span>  sigma_6h = volatility of the last 6 hours, as used today</span><span>  sigma_open = median realized 1h volatility</span><span>  of the last 5 completed open sessions (at least 3, each &gt;= 300 min)</span><span>open sessions in winter, UTC:</span><span>  shares and S&amp;P 500: 14:30 to 21:00</span><span>  gold and oil: Sunday 23:00 to Friday 22:00, without 22:00 to 23:00</span></code><p><b>What has to happen first.</b> Results from the Christmas closure, 24 to 28&nbsp;December. Synth has promised to publish the exact formula and its start time in advance.</p></li>
++<li class="change" id="own-score"><span class="when">Not before 20&nbsp;January 2027 · Test not started</span><h3>Half of the weight from each miner’s own score</h3><p>Weights in the blend come from a fit to the last 72 hours, which leaves many accurate miners with almost none. This would give half of all weight to the 20 best by their own score and count near-copies as one. The test starts with stocks and commodities.</p><code class="rule"><span>w = 0.5 * w_em + 0.5 * w_own</span><span>w_em = today’s fitted weight</span><span>w_own proportional to exp(100 * m) for the 20 best clusters,</span><span>  m from the best member, split equally inside the cluster</span><span>m = mean of log p_i(k*) - log p_H(k*) over the fit window</span><span>p_i(k*), p_H(k*) = chance that miner i and the house model</span><span>  gave to what happened</span><span>same cluster if mean |log p_i(k*) - log p_j(k*)| &lt; 0.06</span><span>  on shared rows (at least 50)</span></code><p><b>What has to happen first.</b> 28 new final blocks per competition. They take 14 days and start after 4&nbsp;January. The new blend has to beat the live one by more than 1 standard error over all three competitions, and may not be more than 1 standard error worse in any of them. It also has to pass tests against copies.</p><p class="links"><a href="/data/odd_even/README.txt">Guide to each miner’s log score per block (close to m, but not the same)</a></p></li>
++<li class="change" id="wider-blend"><span class="when">Not before 4&nbsp;January 2027 · In testing</span><h3>A published blend that leans on more miners</h3><p>Most of the weight in the published blend sits on a few miners. This would mix in a small share for every active miner in the 1-hour crypto competition. It changes the published forecast, not the pay.</p><code class="rule"><span>1h only:</span><span>  w_pub = (1 - e) * w_live + e * q</span><span>  q_i proportional to 1 / s_i, over all active miners</span><span>  s_i = max(sum_j exp(-d_ij / 0.01), active miners on the same coldkey)</span><span>  d_ij = mean |log p_i(k*) - log p_j(k*)| on shared rows (at least 50)</span><span>  p_i(k*) = chance that miner i gave to what happened</span><span>  main version: e = 0.2, without the house model</span><span>  also tested: e = 0, 0.07, 0.2, 0.4, each with and without the house model</span></code><p><b>What has to happen first.</b> Better results than the live blend on new blocks, counted since its redesign on 24&nbsp;December. How many blocks, and what counts as better, is not published yet.</p></li>
++<li class="change" id="direction"><span class="when">No date · In testing</span><h3>A separate competition for direction</h3><p>Scores today mostly reward getting the size of a move right. This would pay miners in the 1h competition separately for leaning the right way, up or down. It would start at up to 5%. Whether that means 5% of the 1h competition or of all miner pay is not clear yet.</p><p><b>What has to happen first.</b> At least 3 miners earn, and none of them more than 60%. Someone qualifies in at least half of the blocks. Copied and fake miners earn about nothing. Trading on it makes money after fees.</p><p class="links"><a href="/data/odd-shadow/gates.txt">Every miner and gate</a> <a href="/data/odd-shadow/blocks.jsonl">Totals per block</a></p></li>
++<li class="change" id="long-closures"><span class="when">Not before 6&nbsp;January 2027 · In testing</span><h3>Older rounds in the fit after long market closures</h3><p>Weights for stocks and commodities are fitted to the last 72 hours. After a long holiday nearly all of that comes from closed markets. This would add older rounds from open hours.</p><code class="rule"><span>24h_eq, if an asset has fewer than 12 open hourly rounds in the 72h window:</span><span>  add its older open rounds, at most 96h old</span><span>also tested: 20 rounds, 120h</span></code><p><b>What has to happen first.</b> The results over Christmas and New Year, compared with the live rule.</p></li>
++<li class="change" id="near-copies"><span class="when">Not before 4&nbsp;January 2027 · Being designed</span><h3>Less pay for near-copies</h3><p>A miner whose forecasts are a slightly changed copy of another’s would earn less. Honest miners can also be very close to each other, so distance alone is not enough. The idea so far is to look at two signs together: how close two forecasts are, and whether they are wrong in the same rounds.</p><p><b>What has to happen first.</b> A version that finds copies without punishing honest miners. Synth has promised to publish how close each miner is to the nearest other one before anything goes live.</p></li>
++<li class="change" id="missed-rounds"><span class="when">No date · On hold</span><h3>How missed rounds are filled in</h3><p>Weights are fitted to the last 72 hours. Where a miner has no forecast yet, the typical miner’s result counts instead, so even a strong new miner has no weight for 2 days or longer. A test filled the gaps with the blend’s own result. In the worst cases, miners without any skill then took almost all of the weight in the 1h competition, so it will not go live like that. Today’s rule fails some of these cases too, above all in the 24-hour competitions.</p><code class="rule"><span>next version to test:</span><span>  calm rounds: the blend’s own result</span><span>  stressed rounds: the typical miner’s result, as today</span><span>  a limit on weight that grows with the share of rounds answered</span></code><p><b>What has to happen first.</b> A version in which skipping hard rounds does not pay. What counts as a stressed round is still open.</p><p class="links"><a href="/data/entry-friction-shadow/absent_fit_summary.txt">Results so far</a> <a href="/data/entry-friction-shadow/absent_fit_stress.txt">Stress tests</a></p></li>
 +</ol></section>
 +<section class="section tight" aria-labelledby="trading"><h2 class="heading" id="trading">Simulated trading</h2>
 +<p class="lead">These do not affect miner pay.</p>
 +<ol class="changes">
-+<li class="change"><span class="when">8&nbsp;January 2027 · Running since 9&nbsp;December</span><h3 id="paper-tests">Two 30-day trading tests end</h3><p>Both compare trading on the miners’ blend with the same trading on a simple model that has no view on direction. On 24&nbsp;December the blend was behind in both: −⁠$11,972 against −⁠$5,446, and −⁠$1,226 against −⁠$231. More versions are to join the second test on 28&nbsp;December, among them one that trades only during US stock market hours.</p></li>
-+<li class="change"><span class="when">Before strategy v3 is fixed · Planned</span><h3 id="random-line">A random-direction line on the track record</h3><p>It trades at the same times as a strategy but picks the direction at random. That shows how much of a result could be luck.</p><code class="rule"><span>same entry times and holding times</span><span>one random direction per day for the whole book</span><span>1,000 draws, showing the median and the 90th percentile</span><span>compared before fees</span></code></li>
-+<li class="change"><span class="when">No date · Planned</span><h3 id="strategy-v3">Strategy v3</h3><p>Five US stocks and the S&amp;P 500, one decision a week, with position sizes set by how much the miners expect prices to move. It waits for a basic strategy that makes money after fees and funding.</p></li>
-+<li class="change"><span class="when">No date · Planned</span><h3 id="options-test">A Bitcoin options test</h3><p>For 21 days, with simulated money, it checks whether the miners’ 24-hour forecast prices a one-day option better than the options market and better than a simple volatility model.</p></li>
-+<li class="change"><span class="when">Once the current competition is stable · Planned</span><h3 id="strategy-competition">A competition for trading strategies</h3><p>People would submit strategies that trade on the forecasts. Pay, scoring and the rules on copies are not decided.</p></li>
++<li class="change" id="paper-tests"><span class="when">8&nbsp;January 2027 · Running since 9&nbsp;December</span><h3>Two 30-day trading tests end</h3><p>Both compare trading on the miners’ blend with the same trading on a simple model that has no view on direction. On 24&nbsp;December the blend was behind in both: −⁠$11,972 against −⁠$5,446, and −⁠$1,226 against −⁠$231. More versions are to join the second test on 28&nbsp;December, among them one that trades only during US stock market hours.</p></li>
++<li class="change" id="random-line"><span class="when">Before strategy v3 is fixed · Planned</span><h3>A random-direction line on the track record</h3><p>It trades at the same times as a strategy but picks the direction at random. That shows how much of a result could be luck.</p><code class="rule"><span>same entry times and holding times</span><span>one random direction per day for the whole book</span><span>1,000 draws, showing the median and the 90th percentile</span><span>compared before fees</span></code></li>
++<li class="change" id="strategy-v3"><span class="when">No date · Planned</span><h3>Strategy v3</h3><p>Five US stocks and the S&amp;P 500, one decision a week, with position sizes set by how much the miners expect prices to move. It waits for a basic strategy that makes money after fees and funding.</p></li>
++<li class="change" id="options-test"><span class="when">No date · Planned</span><h3>A Bitcoin options test</h3><p>For 21 days, with simulated money, it checks whether the miners’ 24-hour forecast prices a one-day option better than the options market and better than a simple volatility model.</p></li>
++<li class="change" id="strategy-competition"><span class="when">Once the current competition is stable · Planned</span><h3>A competition for trading strategies</h3><p>People would submit strategies that trade on the forecasts. Pay, scoring and the rules on copies are not decided.</p></li>
 +</ol></section>
 +<section class="section tight" aria-labelledby="files"><h2 class="heading" id="files">Public data</h2>
 +<ol class="changes">
-+<li class="change"><span class="when">No date · Planned</span><h3 id="early-weights">Blend weights within hours</h3><p>The weights file lists a block only once it is final, more than a day after it ends. Newer blocks would be added and marked as provisional.</p><p class="links"><a href="/data/em_weights/README.txt">Guide to today’s weights file</a></p></li>
-+<li class="change"><span class="when">No date · Planned</span><h3 id="weak-spots">Where the blend is weakest</h3><p>A table by competition, asset, horizon and market session, so that miners can see where a new model would help most.</p></li>
++<li class="change" id="early-weights"><span class="when">No date · Planned</span><h3>Blend weights within hours</h3><p>The weights file lists a block only once it is final, more than a day after it ends. Newer blocks would be added and marked as provisional.</p><p class="links"><a href="/data/em_weights/README.txt">Guide to today’s weights file</a></p></li>
++<li class="change" id="weak-spots"><span class="when">No date · Planned</span><h3>Where the blend is weakest</h3><p>A table by competition, asset, horizon and market session, so that miners can see where a new model would help most.</p></li>
 +</ol></section>
 +</main></div>
 +<footer class="footer"><div class="footerInner"><div class="footerBrand"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a></div>
@@ -1306,10 +1306,10 @@ index 0000000..634a0b8
 +<div><span class="footerLabel">Community</span><div class="footerList"><a href="https://discord.com/channels/799672011265015819/1311109830282313781" rel="noopener">Discord</a><a href="https://github.com/unarbos/synth" rel="noopener">GitHub</a></div></div>
 +</nav>
 +<p class="footerCopyright">Synth is subnet 50 on Bittensor. All trading results are simulated. Nothing here is financial advice.</p></div></footer></div>
-+<script src="/site/home.js?v=f67e1c92" defer></script></body></html>
++<script src="/site/home.js?v=d3a45a04" defer></script></body></html>
 diff --git a/site/data/index.html b/site/data/index.html
 new file mode 100644
-index 0000000..b80d6a6
+index 0000000..4c80e80
 --- /dev/null
 +++ b/site/data/index.html
 @@ -0,0 +1,134 @@
@@ -1325,7 +1325,7 @@ index 0000000..b80d6a6
 +<meta name="twitter:card" content="summary_large_image">
 +<link rel="icon" href="/favicon.svg?v=7ea64e3d" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=7ea64e3d" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.ico?v=7ea64e3d" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=61990c97" sizes="256x256">
 +<link rel="preload" href="/site/fonts/serif-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/site/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-+<link rel="stylesheet" href="/site/style.css?v=2f375382"></head>
++<link rel="stylesheet" href="/site/style.css?v=1394ef98"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -1446,7 +1446,7 @@ index 0000000..b80d6a6
 +<div><span class="footerLabel">Community</span><div class="footerList"><a href="https://discord.com/channels/799672011265015819/1311109830282313781" rel="noopener">Discord</a><a href="https://github.com/unarbos/synth" rel="noopener">GitHub</a></div></div>
 +</nav>
 +<p class="footerCopyright">Synth is subnet 50 on Bittensor. All trading results are simulated. Nothing here is financial advice.</p></div></footer></div>
-+<script src="/site/home.js?v=f67e1c92" defer></script></body></html>
++<script src="/site/home.js?v=d3a45a04" defer></script></body></html>
 diff --git a/site/data/index.json b/site/data/index.json
 new file mode 100644
 index 0000000..259c587
@@ -5458,7 +5458,7 @@ index d92bb64..a287998 100755
 +            "og": args.og_ver,
          },
 diff --git a/site/homepage/index.html b/site/homepage/index.html
-index 1e86a3f..550d1a1 100644
+index 1e86a3f..495b388 100644
 --- a/site/homepage/index.html
 +++ b/site/homepage/index.html
 @@ -1,3 +1,4 @@
@@ -5481,7 +5481,7 @@ index 1e86a3f..550d1a1 100644
 -<link rel="preload" href="/hero/live.json" as="fetch" crossorigin></head>
 -<body><div class="shell"><div class="frame">
 -<header class="header"><a class="brand" href="/" aria-label="Synth home"><img class="wordmark" src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
-+<link rel="stylesheet" href="/site/style.css?v=2f375382"><link rel="stylesheet" href="/hero/live-labels.css"></head>
++<link rel="stylesheet" href="/site/style.css?v=1394ef98"><link rel="stylesheet" href="/hero/live-labels.css"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -5525,7 +5525,7 @@ index 1e86a3f..550d1a1 100644
 +<li class="stage"><span class="chip ok" data-chip="skill" data-v="skill.state">Working</span>
 +<h3>1. Forecast better than the benchmark</h3>
 +<span class="big" data-v="skill.all.house.now">+6.4%</span>
-+<p>more probability on what then happened than Synth’s own benchmark model gave it. This is a lead in forecasting, not a profit. Ahead in <b data-v="skill.all.house.ahead">13 of 14</b> periods of 12 hours.</p>
++<p>more probability on what then happened than Synth’s own benchmark model gave it. This measures forecasting, not profit. Ahead in <b data-v="skill.all.house.ahead">13 of 14</b> periods of 12 hours.</p>
 +<p class="asof" data-v="skill.asof" data-late="skill">18 Dec to 25 Dec 12:00 UTC</p>
 +<a class="more" href="/skill/">Forecast skill</a></li>
 +<li class="stage"><span class="chip wait" data-chip="paper" data-v="paper.state">Not yet</span>
@@ -5721,7 +5721,7 @@ index 1e86a3f..550d1a1 100644
 +<div><span class="footerLabel">Community</span><div class="footerList"><a href="https://discord.com/channels/799672011265015819/1311109830282313781" rel="noopener">Discord</a><a href="https://github.com/unarbos/synth" rel="noopener">GitHub</a></div></div>
 +</nav>
 +<p class="footerCopyright">Synth is subnet 50 on Bittensor. All trading results are simulated. Nothing here is financial advice.</p></div></footer></div>
-+<script src="/site/home.js?v=f67e1c92" defer></script><script src="/site/feeds.js?v=b7e87dcf" defer></script><script src="/site/charts.js?v=36e70aa0" defer></script><script src="/site/overview.js?v=596bae19" defer></script><script src="/site/chart-core.js?v=84ad8e3a" defer></script><script src="/site/hero-forecast.js?v=9454305e" defer></script></body></html>
++<script src="/site/home.js?v=d3a45a04" defer></script><script src="/site/feeds.js?v=b7e87dcf" defer></script><script src="/site/charts.js?v=36e70aa0" defer></script><script src="/site/overview.js?v=596bae19" defer></script><script src="/site/chart-core.js?v=84ad8e3a" defer></script><script src="/site/hero-forecast.js?v=9454305e" defer></script></body></html>
 diff --git a/site/homepage/site/charts.js b/site/homepage/site/charts.js
 new file mode 100644
 index 0000000..59e3c32
@@ -6326,10 +6326,10 @@ index 0000000..1151554
 +  if (typeof module !== "undefined") module.exports = api; else root.SynthFeeds = api;
 +})(this);
 diff --git a/site/homepage/site/home.js b/site/homepage/site/home.js
-index ba6ad7c..1917265 100644
+index ba6ad7c..71f2ece 100644
 --- a/site/homepage/site/home.js
 +++ b/site/homepage/site/home.js
-@@ -1,434 +1,78 @@
+@@ -1,434 +1,114 @@
 -/* Synth home: hero + dashboard charts, copy-prompt, mobile menu, in-page nav.
 -   Same-origin fetches only. Baked values are the first paint and the fallback. */
 +/* Shared by every page: mobile menu, copy buttons, keyboard access to boxes that scroll. */
@@ -6355,11 +6355,7 @@ index ba6ad7c..1917265 100644
 -      if (u > 1) u = 1;
 -    }
 -    return 3 * (1 - u) * (1 - u) * u * 0.6 + 3 * (1 - u) * u * u * 1 + u * u * u;
-+  function setMenu(open) {
-+    page.classList.toggle("menuOpen", open);
-+    toggle.setAttribute("aria-expanded", String(open));
-+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-   }
+-  }
 -  if (!window.SynthIntro) {
 -    var introReady = { hero: false, pnl: false }, introStarted = false, introStartT = 0, introSubs = [];
 -    var introCap = setTimeout(function () { introFire(); }, INTRO_CAP);
@@ -6410,7 +6406,11 @@ index ba6ad7c..1917265 100644
 -      return neg ? -n : n;
 -    }
 -    return (parseFloat(t) || 0) / 100;
--  }
++  function setMenu(open) {
++    page.classList.toggle("menuOpen", open);
++    toggle.setAttribute("aria-expanded", String(open));
++    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+   }
 -  function show(el, root, S, v) {
 -    if (el) el.textContent = num(S, v);
 -    var sub = root.querySelector(":scope > .hsTop .hsPct, .hsBig > .hsPct");
@@ -6545,15 +6545,26 @@ index ba6ad7c..1917265 100644
 -      generated: gen, asof: asof, maxAgeMin: 30,
 -      versionId: chosen.version
 -    };
--  }
--
++    document.addEventListener("focusin", (e) => {
++      if (page.classList.contains("menuOpen") && !e.target.closest(".header")) setMenu(false);
++    });
++    window.matchMedia("(min-width:1024px)").addEventListener("change", () => setMenu(false));
+   }
+ 
 -  function derive(kind, series, j) {
 -    if (kind === "skill") return C.skill(j, series);
 -    if (kind === "paper") return C.paper(j);
 -    if (kind === "dash") return C.dash(j, series);
 -    return null;
 -  }
--
++  const boxes = new ResizeObserver((entries) => entries.forEach(({ target: box }) => {
++    const scrolls = box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight;
++    [["tabindex", "0"], ["role", "group"], ["aria-label", "Scrollable"]].forEach(([k, v]) => {
++      if (scrolls) box.setAttribute(k, v); else box.removeAttribute(k);
++    });
++  }));
++  document.querySelectorAll(".tableWrap, .doc pre").forEach((box) => boxes.observe(box));
+ 
 -  function Chart(root) {
 -    var S = JSON.parse(root.getAttribute("data-spec")), kind = root.getAttribute("data-kind"), src = root.getAttribute("data-src");
 -    var series = root.getAttribute("data-series");
@@ -6652,8 +6663,20 @@ index ba6ad7c..1917265 100644
 -          if (href) verCodeLink.setAttribute("href", href);
 -          break;
 -        }
--      }
--    }
++  /* A search box: items without every word typed are hidden, and so are sections left empty.
++     An item is found by its own words, the heading of its section and the addresses it links to,
++     not by labels such as "Columns". A match inside a closed list of columns opens that list. */
++  document.querySelectorAll("[data-find]").forEach((box) => {
++    const plain = (text) => text.toLowerCase().replace(/[\u2018\u2019]/g, "'");
++    /* The words of an element, apart where its child elements begin. A name such as a_<wbr>b stays one word. */
++    function textOf(el, skip) {
++      const parts = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
++      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
++        if (n.nodeType !== Node.TEXT_NODE) parts.push(n.nodeName === "WBR" ? "" : " ");
++        else if (!n.parentElement.closest(skip)) parts.push(n.data);
+       }
++      return parts.join("");
+     }
 -    if (verPicker) {
 -      verPicker.addEventListener("change", function () {
 -        selectedVersion = verPicker.value;
@@ -6710,33 +6733,43 @@ index ba6ad7c..1917265 100644
 -      }).catch(function () {
 -        if (live) live.classList.remove("on");
 -        if (isPaper && window.SynthIntro) window.SynthIntro.mark("pnl");
--      });
++    const items = Array.from(document.querySelectorAll(box.dataset.find), (el) => {
++      const more = el.querySelector("details"), title = el.parentNode.querySelector("h2");
++      const links = Array.from(el.querySelectorAll("a"), (a) => a.getAttribute("href"));
++      const head = plain([title ? title.textContent : "", textOf(el, "details")].concat(links).join(" "));
++      return { el: el, more: more, head: head, all: head + " " + plain(more ? textOf(more, "summary, thead") : "") };
++    });
++    const groups = Array.from(new Set(items.map((x) => x.el.parentNode))), count = document.getElementById(box.id + "-count");
++    box.addEventListener("input", () => {
++      const words = plain(box.value).split(/\s+/).filter(Boolean);
++      const has = (text) => words.every((w) => text.includes(w));
++      items.forEach((x) => {
++        x.el.hidden = !has(x.all);
++        if (!x.more) return;
++        // Only lists that the search opened are closed again, never one the visitor opened.
++        const wanted = words.length > 0 && !x.el.hidden && !has(x.head);
++        if (wanted && !x.more.open) x.more.open = x.found = true;
++        else if (!wanted && x.found) x.more.open = x.found = false;
+       });
 -    }
 -    if (isPaper && !src && window.SynthIntro) window.SynthIntro.mark("pnl");
 -    poll(); setInterval(poll, 60000);
 -    document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
-+    document.addEventListener("focusin", (e) => {
-+      if (page.classList.contains("menuOpen") && !e.target.closest(".header")) setMenu(false);
-+    });
-+    window.matchMedia("(min-width:1024px)").addEventListener("change", () => setMenu(false));
-   }
+-  }
 -  Array.prototype.forEach.call(document.querySelectorAll(".homeHero[data-spec]"), Chart);
- 
+-
 -  Array.prototype.forEach.call(document.querySelectorAll("[data-copy-prompt]"), function (b) {
 -    b.addEventListener("click", function () {
 -      var t = b.getAttribute("data-copy-prompt") || "";
 -      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
 -        var prev = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = prev; }, 1400);
 -      }).catch(function () {});
-+  const boxes = new ResizeObserver((entries) => entries.forEach(({ target: box }) => {
-+    const scrolls = box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight;
-+    [["tabindex", "0"], ["role", "group"], ["aria-label", "Scrollable"]].forEach(([k, v]) => {
-+      if (scrolls) box.setAttribute(k, v); else box.removeAttribute(k);
++      groups.forEach((g) => { g.hidden = !items.some((x) => x.el.parentNode === g && !x.el.hidden); });
++      const n = items.filter((x) => !x.el.hidden).length;
++      count.textContent = !words.length ? "" : n ? n + " of " + items.length + " files" : "No match";
      });
 -  });
-+  }));
-+  document.querySelectorAll(".tableWrap, .doc pre").forEach((box) => boxes.observe(box));
- 
+-
 -  Array.prototype.forEach.call(document.querySelectorAll("[data-copy-url]"), function (b) {
 -    b.addEventListener("click", function () {
 -      var u = b.getAttribute("data-copy-url") || "";
@@ -6747,31 +6780,15 @@ index ba6ad7c..1917265 100644
 -      }).then(function () {
 -        var prev = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = prev; }, 1400);
 -      }).catch(function () {});
-+  /* A search box: items without every word typed are hidden, and so are sections left empty.
-+     A match inside a closed list of columns opens that list. */
-+  document.querySelectorAll("[data-find]").forEach((box) => {
-+    const items = Array.from(document.querySelectorAll(box.dataset.find), (el) => {
-+      const more = el.querySelector("details"), all = el.textContent.toLowerCase();
-+      return { el: el, more: more, all: all, head: more ? all.replace(more.textContent.toLowerCase(), "") : all };
++    box.addEventListener("keydown", (ev) => {
++      const first = ev.key === "Enter" && box.value.trim() && items.find((x) => !x.el.hidden);
++      if (!first) return;
++      ev.preventDefault();
++      (first.el.parentNode.querySelector("h2") || first.el).scrollIntoView();
++      if (window.matchMedia("(pointer:coarse)").matches) box.blur();  // puts the on-screen keyboard away
      });
-+    const groups = Array.from(new Set(items.map((x) => x.el.parentNode))), count = document.getElementById(box.id + "-count");
-+    box.addEventListener("input", () => {
-+      const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
-+      const has = (text) => words.every((w) => text.includes(w));
-+      items.forEach((x) => {
-+        x.el.hidden = !has(x.all);
-+        if (x.more) x.more.open = words.length > 0 && !x.el.hidden && !has(x.head);
-+      });
-+      groups.forEach((g) => { g.hidden = !items.some((x) => x.el.parentNode === g && !x.el.hidden); });
-+      const n = items.filter((x) => !x.el.hidden).length;
-+      count.textContent = !words.length ? "" : n ? n + " of " + items.length + " files" : "No file matches";
-+    });
-+    // A link to a section must find it: the search is cleared first.
-+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", () => {
-+      if (box.value) { box.value = ""; box.dispatchEvent(new Event("input")); }
-+    }));
-   });
- 
+-  });
+-
 -  var tog = document.querySelector(".toggle"), nav = document.getElementById("nav");
 -  if (tog) tog.addEventListener("click", function () { var o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", o); });
 -
@@ -6786,12 +6803,28 @@ index ba6ad7c..1917265 100644
 -        cur = section;
 -        closest = top;
 -      }
--    });
++    // A link to something the search has hidden ends the search, so that the link can be followed.
++    function reveal(id) {
++      const target = document.getElementById(id);
++      if (!target || !box.value || target.getClientRects().length) return null;
++      box.value = "";
++      box.dispatchEvent(new Event("input"));
++      return target;
++    }
++    document.addEventListener("click", (ev) => {
++      const a = ev.target.closest('a[href^="#"]');
++      if (a) reveal(a.getAttribute("href").slice(1));
+     });
 -    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) cur = secs[secs.length - 1];
 -    links.forEach(function (a) {
 -      if (a.getAttribute("href") === "#" + cur.id) a.setAttribute("aria-current", "page");
 -      else a.removeAttribute("aria-current");
--    });
++    window.addEventListener("hashchange", () => {
++      const target = reveal(location.hash.slice(1));
++      if (target) target.scrollIntoView();
+     });
++  });
++
 +  function copied(button, ok) {
 +    const label = button.dataset.label || (button.dataset.label = button.textContent);
 +    button.textContent = ok ? "Copied" : "Copy failed";
@@ -7677,10 +7710,10 @@ index 0000000..2857859
 +  ]);
 +})();
 diff --git a/site/homepage/site/style.css b/site/homepage/site/style.css
-index 957f14d..b4d2a42 100644
+index 957f14d..8de05c5 100644
 --- a/site/homepage/site/style.css
 +++ b/site/homepage/site/style.css
-@@ -1,421 +1,400 @@
+@@ -1,421 +1,402 @@
 -/* Synth home. Visual system (grid, type scale, colours, buttons, hero motion) copied from the Affine site's style.css;
 -   Affine's wording, numbers and mark are not used. Fonts: Source Serif, Figtree, Geist Mono, Hanken Grotesk (wordmark), all OFL. */
 +/* Synth: one stylesheet for every page.
@@ -7911,7 +7944,7 @@ index 957f14d..b4d2a42 100644
 +.main p a:hover,.main li a:hover,.main td a:hover,.main dd a:hover{text-decoration-color:currentColor}
 +.keyList{list-style:none;margin-top:14px;max-width:62ch;font-size:14px;line-height:1.55;color:var(--landing-subtle);text-wrap:pretty}
 +.keyList li{position:relative;margin-top:6px;padding-left:16px}
-+.keyList li:before{content:"";position:absolute;left:0;top:.75em;width:7px;height:1px;background:currentColor}
++.keyList li:before{content:"";position:absolute;left:0;top:.75em;width:7px;border-top:1px solid}
 +.asof{margin-top:12px;font-size:14px;line-height:1.5;color:var(--landing-subtle);text-wrap:pretty}
 +.late:before{content:"Not updating. ";color:var(--wait)}
 +code{font-family:var(--font-mono);font-size:.86em;overflow-wrap:anywhere}
@@ -7934,8 +7967,8 @@ index 957f14d..b4d2a42 100644
 +.sub+.lead{margin-top:8px;font-size:16px}
 +.more{display:inline-block;margin-top:22px;padding:6px 0;font-size:16px;text-underline-offset:4px;text-decoration-color:var(--landing-edge)}
 +.more:hover{text-decoration-color:currentColor}
-+.more:after{content:"\2192";content:"\2192" / "";display:inline-block;margin-left:.4em;transition:transform .16s}
-+.more:hover:after{transform:translateX(3px)}
++/* The arrow is glued to the last word, or it could stand alone on a line. */
++.more:after{content:"\00a0\2192";content:"\00a0\2192" / ""}
  
 -/* One-page sections */
 -#about,#live,#miners,#dashboard{scroll-margin-top:80px}
@@ -8226,17 +8259,18 @@ index 957f14d..b4d2a42 100644
 +.glance{margin-top:26px;padding:4px 20px 6px;border:1px solid var(--landing-border);border-radius:14px;background:var(--landing-raised)}
 +.glance ul{list-style:none}
 +.glanceLabel{margin-top:16px;font-size:14px;color:var(--landing-subtle)}
-+.glance li{display:grid;grid-template-columns:minmax(0,1fr) 13.2em 12.2em;gap:2px 18px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--landing-border);font-size:15px;line-height:1.4;color:var(--landing-muted)}
++.glance li{display:grid;grid-template-columns:minmax(0,1fr) 13.2em 12.2em;gap:2px 18px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--landing-border);font-size:15px;line-height:1.4;color:var(--landing-muted)}
 +.glance ul:last-child li:last-child{border-bottom:0}
-+.glance a{color:var(--landing-text);text-decoration:none}
++.glance a{padding:3px 0;color:var(--landing-text);text-decoration:none}
 +.glance a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--landing-edge)}
 +
 +/* data index */
-+.find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:24px;font-size:15px;color:var(--landing-muted)}
-+.find input{flex:1 1 14em;min-width:0;max-width:22em;min-height:44px;padding:8px 14px;border:1px solid #707070;border-radius:10px;background:var(--landing-raised);font-size:16px}
++/* The count has its own column, so that nothing moves while the visitor types. */
++.find{display:grid;grid-template-columns:auto minmax(0,22em) minmax(0,1fr);align-items:center;gap:8px 14px;margin-top:24px;font-size:15px;color:var(--landing-muted)}
++.find input{min-width:0;min-height:44px;padding:8px 14px;border:1px solid #707070;border-radius:10px;background:var(--landing-raised);font-size:16px}
 +.find span{font-size:14px;color:var(--landing-subtle)}
 +.file{padding:20px 0;border-top:1px solid var(--landing-border)}
-+:is(.heading,.lead)+.file{margin-top:22px}
++:is(.heading,.lead):has(+.file){margin-bottom:22px}
 +.file h3{font-size:17px;font-weight:500;line-height:1.4}
 +.file .path{display:inline-block;margin-top:2px;padding:4px 0;font-family:var(--font-mono);font-size:14px;color:var(--landing-muted);overflow-wrap:anywhere;text-underline-offset:4px;text-decoration-color:var(--landing-edge)}
 +.file p{margin-top:6px;max-width:58ch;font-size:16px;color:var(--landing-muted);text-wrap:pretty}
@@ -8431,6 +8465,7 @@ index 957f14d..b4d2a42 100644
 +  .fit,.data .tbl{font-size:14px}:is(.fit,.data .tbl) :is(th,td):not(:first-child){padding-left:10px}
 +  .file .tbl tbody th{min-width:96px;overflow-wrap:anywhere}.file .tbl td{min-width:140px}
 +  .hide3 :is(th,td):nth-child(3),.hide6 :is(th,td):nth-child(6){display:none}
++  .find{grid-template-columns:minmax(0,1fr) auto}.find input{grid-area:2/1/3/3}.find span{grid-area:1/2;text-align:right}
 +  .glance li,.glance a{display:block}.glance span{font-size:14px}.glance span+span:before{content:"\00a0\00b7\0020"}
  }
 -#forecasts .ftTip.is-on{opacity:1}
@@ -8533,7 +8568,7 @@ index 0000000..93b3aaf
 +<p class="footerCopyright">Synth is subnet 50 on Bittensor. All trading results are simulated. Nothing here is financial advice.</p></div></footer>
 diff --git a/site/pages/index.html b/site/pages/index.html
 new file mode 100644
-index 0000000..84e2dcb
+index 0000000..d3a71a1
 --- /dev/null
 +++ b/site/pages/index.html
 @@ -0,0 +1,124 @@
@@ -8556,7 +8591,7 @@ index 0000000..84e2dcb
 +<li class="stage"><span class="chip ok" data-chip="skill" data-v="skill.state">Working</span>
 +<h3>1. Forecast better than the benchmark</h3>
 +<span class="big" data-v="skill.all.house.now"></span>
-+<p>more probability on what then happened than Synth’s own benchmark model gave it. This is a lead in forecasting, not a profit. Ahead in <b data-v="skill.all.house.ahead"></b> periods of 12 hours.</p>
++<p>more probability on what then happened than Synth’s own benchmark model gave it. This measures forecasting, not profit. Ahead in <b data-v="skill.all.house.ahead"></b> periods of 12 hours.</p>
 +<p class="asof" data-v="skill.asof" data-late="skill"></p>
 +<a class="more" href="/skill/">Forecast skill</a></li>
 +<li class="stage"><span class="chip wait" data-chip="paper" data-v="paper.state">Not yet</span>
@@ -8717,7 +8752,7 @@ index 0000000..504e4ba
 +</nav>
 diff --git a/site/pages/skill.html b/site/pages/skill.html
 new file mode 100644
-index 0000000..0b6bf35
+index 0000000..42af031
 --- /dev/null
 +++ b/site/pages/skill.html
 @@ -0,0 +1,61 @@
@@ -8729,7 +8764,7 @@ index 0000000..0b6bf35
 +---
 +<section class="section first" aria-labelledby="page-heading">
 +<h1 id="page-heading" class="display">Forecast skill</h1>
-+<p class="standfirst" data-late="skill">From <span data-v="skill.asof"></span>, the miners’ blend put <b data-v="skill.all.house.lead"></b> probability on what actually happened than Synth’s house model, and <b data-v="skill.all.market.lead"></b> than a model that uses market data only.</p>
++<p class="standfirst" data-late="skill">From <span data-v="skill.asof"></span>, over all three competitions, the miners’ blend put <b data-v="skill.all.house.lead"></b> probability on what actually happened than Synth’s house model, and <b data-v="skill.all.market.lead"></b> than a model that uses market data only.</p>
 +<p class="lead">Every number on this page is such a lead, for one competition and one benchmark. Above zero, the blend was better.</p>
 +<fieldset class="seg" id="pick-pot" disabled><legend class="sr">Competition</legend>
 +<label><input type="radio" name="pot" value="all" checked>All</label>
@@ -8891,7 +8926,7 @@ index 0000000..1acdd49
 +</ul>
 +</section>
 diff --git a/site/skill/index.html b/site/skill/index.html
-index 4a4363f..fd9fd71 100644
+index 4a4363f..11b1821 100644
 --- a/site/skill/index.html
 +++ b/site/skill/index.html
 @@ -1,50 +1,164 @@
@@ -8928,7 +8963,7 @@ index 4a4363f..fd9fd71 100644
 +<meta name="twitter:card" content="summary_large_image">
 +<link rel="icon" href="/favicon.svg?v=7ea64e3d" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=7ea64e3d" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.ico?v=7ea64e3d" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=61990c97" sizes="256x256">
 +<link rel="preload" href="/site/fonts/serif-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/site/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-+<link rel="stylesheet" href="/site/style.css?v=2f375382"></head>
++<link rel="stylesheet" href="/site/style.css?v=1394ef98"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -8955,7 +8990,7 @@ index 4a4363f..fd9fd71 100644
 +<main class="main" id="main-content" tabindex="-1">
 +<section class="section first" aria-labelledby="page-heading">
 +<h1 id="page-heading" class="display">Forecast skill</h1>
-+<p class="standfirst" data-late="skill">From <span data-v="skill.asof">18 Dec to 25 Dec 12:00 UTC</span>, the miners’ blend put <b data-v="skill.all.house.lead">6.4% more</b> probability on what actually happened than Synth’s house model, and <b data-v="skill.all.market.lead">10.5% more</b> than a model that uses market data only.</p>
++<p class="standfirst" data-late="skill">From <span data-v="skill.asof">18 Dec to 25 Dec 12:00 UTC</span>, over all three competitions, the miners’ blend put <b data-v="skill.all.house.lead">6.4% more</b> probability on what actually happened than Synth’s house model, and <b data-v="skill.all.market.lead">10.5% more</b> than a model that uses market data only.</p>
 +<p class="lead">Every number on this page is such a lead, for one competition and one benchmark. Above zero, the blend was better.</p>
 +<fieldset class="seg" id="pick-pot" disabled><legend class="sr">Competition</legend>
 +<label><input type="radio" name="pot" value="all" checked>All</label>
@@ -9106,7 +9141,7 @@ index 4a4363f..fd9fd71 100644
 +<div><span class="footerLabel">Community</span><div class="footerList"><a href="https://discord.com/channels/799672011265015819/1311109830282313781" rel="noopener">Discord</a><a href="https://github.com/unarbos/synth" rel="noopener">GitHub</a></div></div>
 +</nav>
 +<p class="footerCopyright">Synth is subnet 50 on Bittensor. All trading results are simulated. Nothing here is financial advice.</p></div></footer></div>
-+<script src="/site/home.js?v=f67e1c92" defer></script><script src="/site/feeds.js?v=b7e87dcf" defer></script><script src="/site/charts.js?v=36e70aa0" defer></script><script src="/skill/skill.js?v=2cf840cb" defer></script></body></html>
++<script src="/site/home.js?v=d3a45a04" defer></script><script src="/site/feeds.js?v=b7e87dcf" defer></script><script src="/site/charts.js?v=36e70aa0" defer></script><script src="/skill/skill.js?v=2cf840cb" defer></script></body></html>
 diff --git a/site/skill/skill.css b/site/skill/skill.css
 deleted file mode 100644
 index 3ab731a..0000000
@@ -9469,7 +9504,7 @@ index 9c8a796..9081c7e 100644
 +  F.watch(["skill"], [["skill", (f) => { feed = f.skill; draw(); }]]);
  })();
 diff --git a/site/strategy/index.html b/site/strategy/index.html
-index 3d504c9..8c7ed48 100644
+index 3d504c9..4214fd2 100644
 --- a/site/strategy/index.html
 +++ b/site/strategy/index.html
 @@ -1,72 +1,138 @@
@@ -9507,7 +9542,7 @@ index 3d504c9..8c7ed48 100644
 +<meta name="twitter:card" content="summary_large_image">
 +<link rel="icon" href="/favicon.svg?v=7ea64e3d" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=7ea64e3d" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.ico?v=7ea64e3d" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=61990c97" sizes="256x256">
 +<link rel="preload" href="/site/fonts/serif-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/site/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-+<link rel="stylesheet" href="/site/style.css?v=2f375382"></head>
++<link rel="stylesheet" href="/site/style.css?v=1394ef98"></head>
 +<body><a class="skip" href="#main-content">Skip to content</a>
 +<div class="shell"><div class="frame">
 +<header class="header"><a class="brand" href="/" aria-label="Synth home"><img src="/site/synth-logo.svg?v=fa6848ca" alt="Synth" width="116" height="22"></a>
@@ -9678,7 +9713,7 @@ index 3d504c9..8c7ed48 100644
 +<div><span class="footerLabel">Community</span><div class="footerList"><a href="https://discord.com/channels/799672011265015819/1311109830282313781" rel="noopener">Discord</a><a href="https://github.com/unarbos/synth" rel="noopener">GitHub</a></div></div>
 +</nav>
 +<p class="footerCopyright">Synth is subnet 50 on Bittensor. All trading results are simulated. Nothing here is financial advice.</p></div></footer></div>
-+<script src="/site/home.js?v=f67e1c92" defer></script><script src="/site/feeds.js?v=b7e87dcf" defer></script><script src="/site/charts.js?v=36e70aa0" defer></script><script src="/strategy/strategy.js?v=20860b22" defer></script></body></html>
++<script src="/site/home.js?v=d3a45a04" defer></script><script src="/site/feeds.js?v=b7e87dcf" defer></script><script src="/site/charts.js?v=36e70aa0" defer></script><script src="/strategy/strategy.js?v=20860b22" defer></script></body></html>
 diff --git a/site/strategy/strategy.css b/site/strategy/strategy.css
 deleted file mode 100644
 index 3222aac..0000000
