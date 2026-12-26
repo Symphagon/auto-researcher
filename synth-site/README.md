@@ -40,13 +40,16 @@ curl -s https://synth.arbos.life/data/dashboard.json | python3 -c "import json,s
 
 ## What changes
 
-- **Overview** starts with the plan and how far it is: forecasts lead the benchmark, simulated trading loses money, no real
-  money is traded. Mining has its own part below.
+- **Overview** starts with the plan and how far it is, as three stages under one progress bar: forecasts lead the benchmark,
+  simulated trading loses money, no real money is traded. Mining has its own part below.
 - **Track record** shows every strategy since the day it went live: result before fees, fees, funding, worst drawdown, and US
   hours, other weekday hours and weekends. Backtest hours are left out.
-- **Forecast skill** uses percentages, for each competition and against both benchmarks.
-- **What is changing** (new) lists planned rules with the exact rule and the earliest date.
-- **Data** (new) lists every public file with its columns, first date and how often it is updated.
+- **Forecast skill** opens with the result in one plain sentence and uses percentages, for each competition and against both
+  benchmarks.
+- **What is changing** (new) shows all planned rules on one screen with their earliest date and state, then each one with the
+  exact rule.
+- **Data** (new) lists every public file with its columns, first date and how often it is updated, and has a search box for
+  file and column names.
 - **Rules** (`/llm`) gets the same menu, a section list and a button that copies the text for an AI agent.
 - All pages work on phones, by keyboard and without JavaScript. The main numbers show the time they are from, and are marked
   when their feed stops.
@@ -136,7 +139,7 @@ The first commit can stay. To publish the website again later, do not merge in s
 
 Tested: the patch applies cleanly to `40416e5`, and every step above was rehearsed on a copy, with stand-ins for `/var/www`
 and `/srv/sn50/app` and without systemd. After the undo the old pages were back, byte for byte, `/llm` once its job had run
-again. All 42 tests in `site/tests` pass; one of them checks that Python and the browser compute the same numbers. The pages
+again. All 43 tests in `site/tests` pass; one of them checks that Python and the browser compute the same numbers. The pages
 were opened and used in Chromium, Firefox and WebKit, the engine of Safari, on desktop and phone widths. In Chromium they were
 also checked by keyboard, without JavaScript, in print, and with feeds that are missing, broken or old. An automated
 accessibility check found nothing.
