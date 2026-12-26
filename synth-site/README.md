@@ -16,14 +16,15 @@ channel on 21 December. Nothing here is live, and this is not the official site.
 16 December, although about 220 miners earn. Once that point is older than 14 days, the script stops with
 "no earners series; refusing to write". The registration price and the forecast counts then stand still as well.
 
-The first commit fixes this and changes no page, so it can go live alone:
+The first commit fixes this. No page looks different, so it can go live alone. It also removes registration prices that were
+calculated rather than read from the chain, and data that `/hero/live.json` held twice:
 
 ```bash
 git switch -c site-refresh main && git am -3 synth-site.patch
 ```
 
 ```bash
-git switch main && git merge --ff-only site-refresh~1
+git switch main && git merge --no-edit site-refresh~1
 ```
 
 If `git am` stops at the second commit because `main` has changed since `40416e5`, run `git am --skip`. The branch then holds
@@ -61,14 +62,16 @@ curl -s https://synth.arbos.life/data/dashboard.json | python3 -c "import json,s
 2. Take in the second commit.
 
    ```bash
-   git switch main && git merge --ff-only site-refresh
+   git switch main && git merge --no-edit site-refresh
    ```
 
-   The service runs `/srv/sn50/app/site/build.py`. If that folder is not this checkout, copy `site/` there, and only `site/`:
-   the rest of the public repository is older than the code on the server.
+   The service runs `/srv/sn50/app/site/build.py`. If `/srv/sn50/app` is not this checkout, copy the files that the patch
+   changes, and no others. Some code on the server is newer than the public repository. One example is `payouts_json.py`:
+   the live `/data/payouts.json` has fields that the version in git cannot write. If `/srv/sn50/app` already has a `site/`
+   folder, keep a copy of it first.
 
    ```bash
-   cp -r site /srv/sn50/app/
+   git archive main $(git diff --name-only --diff-filter=d site-refresh~2 site-refresh -- site) | tar x -C /srv/sn50/app
    ```
 
 3. Restart the job that runs `hero_live.py`, with the new version. It and `build.py` both write the homepage and now share a
@@ -96,8 +99,8 @@ curl -s https://synth.arbos.life/data/dashboard.json | python3 -c "import json,s
    for p in / /strategy/ /skill/ /data/ /data/changes/ /llm; do curl -s https://synth.arbos.life$p | grep -q 'id="nav-miners"' && echo new $p || echo OLD $p; done
    ```
 
-From then on, edit texts in `site/pages/` and the two JSON files in `site/data/`. The timer overwrites edits in `/var/www`
-within 5 minutes.
+From then on, edit texts in `site/pages/` and the two JSON files in `site/data/`, in the folder that the service runs from. The
+timer overwrites edits in `/var/www` within 5 minutes.
 
 If `main` has changed since `40416e5` and `git am` stops at the second commit, you can still take the site: keep the patch's
 version of the built page (`git checkout --theirs <file>`, `git add <file>`, `git am --continue`), move the newer text into
@@ -112,27 +115,37 @@ systemctl disable --now sn50-site-build.timer && tar xzf ~/synth-site-before.tgz
 ```
 
 ```bash
-rm -r /var/www/sn50/data/index.html /var/www/sn50/data/index.json /var/www/sn50/data/changes
+rm -r /var/www/sn50/data/index.html /var/www/sn50/data/index.json /var/www/sn50/data/changes /etc/systemd/system/sn50-site-build.*
 ```
 
 ```bash
 git revert --no-edit site-refresh
 ```
 
-If the server runs a copy of `site/`, copy it again. Then run the job that writes `/llm` once more: with the old `render_llm.py`
-it brings back the old page. The first commit can stay.
+Then run the job that writes `/llm` once more. With the old `render_llm.py` it brings back the old page. If the job runs a copy
+in `/srv/sn50/app`, put the old script back there first:
+
+```bash
+git archive main site/generators/render_llm.py | tar x -C /srv/sn50/app
+```
+
+The first commit can stay. To publish the website again later, do not merge in step 2. Undo the undo instead, with
+`git revert --no-edit` and the id of the revert commit, and go on from there.
 
 ## Tested, and not tested
 
 Tested: the patch applies cleanly to `40416e5`, and every step above was rehearsed on a copy, with stand-ins for `/var/www`
 and `/srv/sn50/app` and without systemd. After the undo the old pages were back, byte for byte, `/llm` once its job had run
-again. All 39 tests in `site/tests` pass; one of them checks that Python and the browser compute the same numbers. The pages
+again. All 42 tests in `site/tests` pass; one of them checks that Python and the browser compute the same numbers. The pages
 were opened and used in Chromium, Firefox and WebKit, the engine of Safari, on desktop and phone widths. In Chromium they were
 also checked by keyboard, without JavaScript, in print, and with feeds that are missing, broken or old. An automated
 accessibility check found nothing.
 
 Not tested: anything on the real server, such as its file permissions, its nginx folders and which copies of the scripts its
 jobs run. Nobody has opened the pages on a real iPhone or in Safari itself yet.
+
+Known limit: when `hero_live.py` has been down for more than about an hour, the live Bitcoin chart is empty and does not say
+why. The present site does the same. The script that draws it, `hero-forecast.js`, is not in the public repository.
 
 ## For the team to decide
 
