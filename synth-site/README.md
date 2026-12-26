@@ -6,6 +6,7 @@ channel on 21 December. Nothing here is live, and this is not the official site.
 | File | What it is |
 | --- | --- |
 | `synth-site.patch` | Two commits on top of [unarbos/synth](https://github.com/unarbos/synth) `40416e5` |
+| `preview.html` | All pages in one file, with the numbers of 26 December. Download it and open it in a browser; it works offline |
 | `overview-desktop.jpg`, `overview-phone.jpg` | The overview page, today and proposed |
 | `pages-desktop.jpg` | The other pages |
 
@@ -15,32 +16,113 @@ channel on 21 December. Nothing here is live, and this is not the official site.
 16 December, although about 220 miners earn. Once that point is older than 14 days, the script stops with
 "no earners series; refusing to write". The registration price and the forecast counts then stand still as well.
 
-The first commit fixes this without changing any page, so it can go live on its own.
+The first commit fixes this and changes no page, so it can go live alone:
+
+```bash
+git switch -c site-refresh origin/main && git am -3 synth-site.patch
+```
+
+```bash
+git switch main && git merge --ff-only site-refresh~1
+```
+
+The job that writes `/var/www/sn50/data/dashboard.json` has to run the new `site/generators/dashboard_json.py`. That job is not in
+the public repository, and the comments in the scripts name a `tools/` folder, so please check which copy it runs. This
+prints about 220 and the current time when it works. Today it prints `196 None`:
+
+```bash
+curl -s https://synth.arbos.life/data/dashboard.json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['earners_now'], d.get('burn_as_of_utc'))"
+```
 
 ## What changes
 
-- **Overview** says what Synth is, what works and what does not yet: forecasts lead the benchmark, simulated trading loses
-  money, no real money is traded.
-- **Track record** shows every strategy since the day it went live: result before costs, fees, funding, worst drawdown, and
-  US hours, other weekday hours and weekends. Backtest hours are left out.
+- **Overview** starts with the plan and how far it is: forecasts lead the benchmark, simulated trading loses money, no real
+  money is traded. Mining has its own part below.
+- **Track record** shows every strategy since the day it went live: result before fees, fees, funding, worst drawdown, and US
+  hours, other weekday hours and weekends. Backtest hours are left out.
 - **Forecast skill** uses percentages, for each competition and against both benchmarks.
 - **What is changing** (new) lists planned rules with the exact rule and the earliest date.
 - **Data** (new) lists every public file with its columns, first date and how often it is updated.
-- **Rules** (`/llm`) gets the same menu, section links and a button that copies the text for an AI agent.
-- All pages work on phones, by keyboard and without JavaScript. Every number shows the time it is from, and says so when
-  its feed stops.
+- **Rules** (`/llm`) gets the same menu, a section list and a button that copies the text for an AI agent.
+- All pages work on phones, by keyboard and without JavaScript. The main numbers show the time they are from, and are marked
+  when their feed stops.
 
-## Publish
+## Publish the website
+
+1. Keep a copy of what is live. At least one line on `/skill/` is not in git.
+
+   ```bash
+   tar czf ~/synth-site-before.tgz -C /var/www sn50-site sn50/strategy sn50/skill
+   ```
+
+2. Take in the second commit.
+
+   ```bash
+   git switch main && git merge --ff-only site-refresh
+   ```
+
+3. Restart the job that runs `hero_live.py`, with the new version. It and `build.py` both write the homepage and now share a
+   lock.
+
+4. Publish. The timer repeats this every 5 minutes, so that the numbers in the HTML stay fresh. User `sn50` needs write access
+   to `/var/www/sn50-site`, its `site/` folder, and `strategy/`, `skill/` and `data/` in `/var/www/sn50`. If something is
+   missing, `build.py` names it and writes nothing.
+
+   ```bash
+   cp deploy/systemd/sn50-site-build.* /etc/systemd/system/ && systemctl daemon-reload && systemctl start sn50-site-build.service
+   ```
+
+   ```bash
+   systemctl enable --now sn50-site-build.timer
+   ```
+
+5. Right after, let the job that writes `/llm` use the new `render_llm.py` with `--site-root /var/www/sn50-site`. Until then
+   that page keeps its old menu.
+
+6. Check. All six have to say `new`. If one says `OLD`, the server reads that page from another folder: change `--web` or
+   `--home` in the service.
+
+   ```bash
+   for p in / /strategy/ /skill/ /data/ /data/changes/ /llm; do curl -s https://synth.arbos.life$p | grep -q 'id="nav-miners"' && echo new $p || echo OLD $p; done
+   ```
+
+From then on, edit texts in `site/pages/` and the two JSON files in `site/data/`. The timer overwrites edits in `/var/www`
+within 5 minutes.
+
+`/data` without the last slash gives a 404 today. Optional line for nginx: `location = /data { return 301 /data/; }`
+
+## Undo
 
 ```bash
-git am synth-site.patch
+systemctl disable --now sn50-site-build.timer && tar xzf ~/synth-site-before.tgz -C /var/www
 ```
-
-Restart `hero_live.py`, then publish the pages with the numbers on disk:
 
 ```bash
-python3 site/build.py --feeds /var/www/sn50 --web /var/www/sn50 --home /var/www/sn50-site
+rm -r /var/www/sn50/data/index.html /var/www/sn50/data/index.json /var/www/sn50/data/changes
 ```
 
-Then let the job that writes `/llm` use the new `render_llm.py`. The timer `deploy/systemd/sn50-site-build.timer` repeats the
-publish step every 5 minutes, so that the numbers in the HTML stay fresh.
+```bash
+git revert --no-edit site-refresh
+```
+
+The first commit can stay.
+
+## Tested, and not tested
+
+Tested: the patch applies cleanly to `40416e5`, and every step above was rehearsed on a copy, with a stand-in for `/var/www` and
+without systemd. After the undo the old pages were back, byte for byte. All 33 tests in `site/tests` pass; one of them checks
+that Python and the browser compute the same numbers. The pages were opened in Chromium on desktop and phone sizes, by
+keyboard, without JavaScript, and with feeds that are missing, broken or old. An automated accessibility check found nothing.
+
+Not tested: anything on the real server, such as its file permissions, its nginx folders and which copies of the scripts its
+jobs run. The pages were checked in Chromium only, not in Safari or Firefox.
+
+## For the team to decide
+
+- **Wording of the plan.** The overview paraphrases what the founder wrote in Discord: consistent results in simulated trading
+  first, then a contract owned by token holders, and until then trading pays token holders nothing. Please check that wording.
+- **Who runs Synth.** The page says that an AI agent maintains the code and answers in Discord. It names no person or company.
+- **Discord.** The link opens the channel only for members of the server. A public invite link would be better.
+- **What is changing.** `site/data/changes/changes.json` was put together from the Discord channel up to 26 December. The
+  operators should correct it and keep it up to date.
+- **llm.txt** says the archive grows by about 65 GB a day. The bucket listing shows about 390 GB.
